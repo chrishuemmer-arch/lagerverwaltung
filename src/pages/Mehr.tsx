@@ -6,7 +6,7 @@ import { useStammdaten } from '../lib/hooks'
 import { alteDatenAufGeraet, altesBackupLesen, exportieren, inLagerUebernehmen } from '../lib/backup'
 import { lagerAnlegen, lagerUmbenennen, profilAendern } from '../lib/ops'
 import { setAktuellesLager } from '../lib/aktuell'
-import { abmelden } from '../lib/sync'
+import { abmelden, cacheLeeren, synchronisieren } from '../lib/sync'
 import { Verlauf } from './EintragDetail'
 
 export default function Mehr() {
@@ -17,6 +17,7 @@ export default function Mehr() {
   const [meldung, setMeldung] = useState<{ ok: boolean; text: string }>()
   const [laeuft, setLaeuft] = useState(false)
   const [nurHier, setNurHier] = useState(true)
+  const [syncLaeuft, setSyncLaeuft] = useState(false)
   useEffect(() => setMeldung(undefined), [s?.aktuell?.id])
   if (!s || !verlauf || !s.ich) return null
   const ich = s.ich
@@ -48,6 +49,7 @@ export default function Mehr() {
         <Link to="/orte">Orte &amp; Plätze</Link>
         <Link to="/artikel">Artikel &amp; Kofferraum-Mindestmengen</Link>
         <Link to="/etiketten">QR-Etiketten drucken</Link>
+        <Link to="/berichte">Berichte &amp; Export</Link>
       </nav>
 
       <section className="karte formular">
@@ -94,6 +96,18 @@ export default function Mehr() {
         <h2>Daten</h2>
         <p className="hinweis">Alle Daten liegen zentral und werden automatisch gesichert. Hier kannst du sie zusätzlich als Datei exportieren oder Daten der alten Handy-Version übernehmen.</p>
         <button type="button" onClick={exportieren}>Alles exportieren (JSON)</button>
+        <button type="button" disabled={syncLaeuft} onClick={async () => {
+          setSyncLaeuft(true)
+          try {
+            await cacheLeeren()
+            await synchronisieren()
+            setMeldung({ ok: true, text: 'Cache geleert und Daten neu geladen ✓' })
+          } catch (e) {
+            setMeldung({ ok: false, text: (e as Error).message })
+          } finally {
+            setSyncLaeuft(false)
+          }
+        }}>{syncLaeuft ? 'Lädt...' : 'Cache leeren & neu synchronisieren'}</button>
         {s.aktuell && (
           <>
             {altAufGeraet && (

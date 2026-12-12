@@ -67,6 +67,15 @@ export function ArtikelDetail() {
           <input defaultValue={a.kategorie} list="kat" onBlur={(e) => e.target.value !== (a.kategorie ?? '') && aendern({ kategorie: e.target.value.trim() || undefined })} />
           <datalist id="kat">{kategorien.map((k) => <option key={k} value={k} />)}</datalist>
         </label>
+        <label>
+          Projekt
+          <select value={a.projektId ?? ''} onChange={(e) => aendern({ projektId: Number(e.target.value) || undefined })}>
+            <option value="">– kein Projekt –</option>
+            {s.projekte.filter((p) => !p.archiviert || p.id === a.projektId).map((p) => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </select>
+        </label>
         {s.aktuell && (
           <label>
             Mindestmenge im Kofferraum ({s.aktuell.name})

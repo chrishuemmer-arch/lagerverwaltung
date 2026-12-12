@@ -47,6 +47,7 @@ export async function artikelAnlegen(a: { name: string; kategorie?: string; mitS
 export const artikelAendern = async (id: number, f: Partial<Omit<Artikel, 'id'>>) => fertig(await supabase.from('artikel').update({
   ...('name' in f && { name: f.name }), ...('kategorie' in f && { kategorie: f.kategorie ?? null }),
   ...('mitSeriennummer' in f && { mit_seriennummer: f.mitSeriennummer }),
+  ...('projektId' in f && { projekt_id: f.projektId ?? null }),
 }).eq('id', id))
 
 export const artikelLoeschen = async (id: number) => fertig(await supabase.from('artikel').delete().eq('id', id))

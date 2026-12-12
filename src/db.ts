@@ -43,6 +43,7 @@ export interface Artikel {
   name: string
   kategorie?: string
   mitSeriennummer: boolean
+  projektId?: number
 }
 
 export interface Soll {

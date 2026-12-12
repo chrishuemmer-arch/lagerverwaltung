@@ -30,6 +30,18 @@ export default function Einlagern() {
   const [speichert, setSpeichert] = useState(false)
   const sperre = useRef(false)
 
+  const gewaehlt = artikelId && artikelId !== NEU ? s?.art.get(artikelId) : undefined
+
+  const waehleArtikel = (id: number | undefined) => {
+    setArtikelId(id)
+    if (id && id !== NEU) {
+      const art = s?.art.get(id)
+      if (art?.projektId != null) {
+        setProjektId(art.projektId)
+      }
+    }
+  }
+
   if (!s) return null
   if (!s.aktuell) return <p className="leer">Wähle oben ein Lager, in das eingelagert werden soll.</p>
   const startOrt = startPlatz ? s.platz.get(startPlatz)?.ortId : undefined
@@ -37,7 +49,6 @@ export default function Einlagern() {
   const effOrt: OrtWert = ort.ortId && imAktuellen(s, ort.ortId) ? ort : startOrt
     ? { ortId: startOrt, platzId: startPlatz }
     : { ortId: meineOrte(s).find((o) => o.typ === 'lager')?.id ?? meineOrte(s)[0]?.id }
-  const gewaehlt = artikelId && artikelId !== NEU ? s.art.get(artikelId) : undefined
   const mitSN = artikelId === NEU ? neuMitSN : !!gewaehlt?.mitSeriennummer
   const kategorien = [...new Set(s.artikel.map((a) => a.kategorie).filter(Boolean))] as string[]
 
@@ -54,7 +65,7 @@ export default function Einlagern() {
         const name = neuName.trim()
         aid = await artikelAnlegen({ name, kategorie: neuKategorie.trim() || undefined, mitSeriennummer: neuMitSN })
         snPflicht = s!.art.get(aid)?.mitSeriennummer ?? neuMitSN
-        setArtikelId(aid)
+        waehleArtikel(aid)
       }
       if (!aid || !effOrt.ortId) return
       const id = await einlagern({
@@ -82,7 +93,7 @@ export default function Einlagern() {
       <p className="hinweis">in {s.aktuell.name}</p>
       <label>
         Artikel
-        <select value={artikelId ?? ''} onChange={(e) => setArtikelId(Number(e.target.value) || undefined)} required>
+        <select value={artikelId ?? ''} onChange={(e) => waehleArtikel(Number(e.target.value) || undefined)} required>
           <option value="">– wählen –</option>
           <option value={NEU}>+ Neuer Artikel…</option>
           {[...s.artikel].sort((a, b) => vergleiche(a.name, b.name)).map((a) => (
@@ -116,7 +127,11 @@ export default function Einlagern() {
         <label>Menge<input type="number" min={1} value={menge} onChange={(e) => setMenge(Number(e.target.value))} required /></label>
       )}
       <OrtWahl s={s} wert={effOrt} onChange={setOrt} />
-      <ProjektWahl s={s} wert={projektId} onChange={setProjektId} />
+      {gewaehlt?.projektId == null ? (
+        <ProjektWahl s={s} wert={projektId} onChange={setProjektId} />
+      ) : (
+        <p className="hinweis">Projekt: {s.projekt.get(gewaehlt.projektId)?.name}</p>
+      )}
       <label>Notiz<input value={notiz} onChange={(e) => setNotiz(e.target.value)} placeholder="optional" /></label>
       {mitSN && (
         <label className="check">

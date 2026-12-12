@@ -1,5 +1,6 @@
 import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
 import Bestand from './pages/Bestand'
+import Berichte from './pages/Berichte'
 import Einlagern from './pages/Einlagern'
 import EintragDetail from './pages/EintragDetail'
 import Kofferraum from './pages/Kofferraum'
@@ -20,6 +21,7 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Bestand />} />
+          <Route path="/berichte" element={<Berichte />} />
           <Route path="/einlagern" element={<Einlagern />} />
           <Route path="/eintrag/:id" element={<EintragDetail />} />
           <Route path="/kofferraum" element={<Kofferraum />} />
