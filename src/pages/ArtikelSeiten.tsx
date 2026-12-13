@@ -15,14 +15,21 @@ export function ArtikelListe() {
     return m
   })
   const [suche, setSuche] = useState('')
+  const [seite, setSeite] = useState(1)
+  const ITEMS_PRO_SEITE = 50
   if (!s || !summen) return null
   const q = suche.toLowerCase()
-  const liste = s.artikel.filter((a) => !q || a.name.toLowerCase().includes(q) || a.kategorie?.toLowerCase().includes(q))
+  const alle = s.artikel.filter((a) => !q || a.name.toLowerCase().includes(q) || a.kategorie?.toLowerCase().includes(q))
     .sort((a, b) => vergleiche(a.kategorie ?? '', b.kategorie ?? '') || vergleiche(a.name, b.name))
+  const anzahlSeiten = Math.ceil(alle.length / ITEMS_PRO_SEITE)
+  const start = (seite - 1) * ITEMS_PRO_SEITE
+  const ende = start + ITEMS_PRO_SEITE
+  const liste = alle.slice(start, ende)
   return (
     <>
       <h1>Artikel</h1>
-      <input type="search" placeholder="Suchen…" value={suche} onChange={(e) => setSuche(e.target.value)} />
+      <input type="search" placeholder="Suchen…" value={suche} onChange={(e) => { setSuche(e.target.value); setSeite(1) }} />
+      <p className="hinweis">{alle.length} Artikel · Seite {seite} von {anzahlSeiten}</p>
       <ul className="liste">
         {liste.map((a) => (
           <li key={a.id}>
@@ -36,6 +43,12 @@ export function ArtikelListe() {
           </li>
         ))}
       </ul>
+      {anzahlSeiten > 1 && (
+        <div className="zeile" style={{ justifyContent: 'center', marginTop: '12px' }}>
+          <button type="button" onClick={() => setSeite(seite - 1)} disabled={seite === 1}>← Zurück</button>
+          <button type="button" onClick={() => setSeite(seite + 1)} disabled={seite === anzahlSeiten}>Weiter →</button>
+        </div>
+      )}
       {!s.artikel.length && <p className="leer">Artikel entstehen beim <Link to="/einlagern">Einlagern</Link>.</p>}
     </>
   )
