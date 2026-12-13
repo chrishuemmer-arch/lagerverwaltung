@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, vergleiche, type Artikel } from '../db'
 import { sollMenge, useStammdaten } from '../lib/hooks'
 import { artikelAendern, artikelLoeschen, sollSetzen } from '../lib/ops'
+import { synchronisieren } from '../lib/sync'
 import EintragZeile from '../components/EintragZeile'
 
 export function ArtikelListe() {
@@ -46,6 +47,7 @@ export function ArtikelDetail() {
   const eintraege = useLiveQuery(() => db.eintraege.where('artikelId').equals(id).toArray(), [id])
   const navigate = useNavigate()
   const [gespeichert, setGespeichert] = useState(false)
+  const [laedt, setLaedt] = useState(false)
   if (!s || !eintraege) return null
   const a = s.art.get(id)
   if (!a) return <p className="leer">Artikel nicht gefunden.</p>
@@ -57,9 +59,23 @@ export function ArtikelDetail() {
     setTimeout(() => setGespeichert(false), 1200)
   }
 
+  async function neuLaden() {
+    setLaedt(true)
+    try {
+      await synchronisieren()
+    } finally {
+      setLaedt(false)
+    }
+  }
+
   return (
     <>
       <h1>{a.name}</h1>
+      <div className="zeile" style={{ marginBottom: '12px' }}>
+        <button type="button" onClick={neuLaden} disabled={laedt} style={{ width: '100%' }}>
+          {laedt ? 'Lädt...' : 'Daten neu laden'}
+        </button>
+      </div>
       <div className="formular karte">
         <label>Name<input defaultValue={a.name} onBlur={(e) => e.target.value.trim() && e.target.value !== a.name && aendern({ name: e.target.value.trim() })} /></label>
         <label>
