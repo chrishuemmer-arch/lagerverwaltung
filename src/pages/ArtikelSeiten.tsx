@@ -16,20 +16,33 @@ export function ArtikelListe() {
   })
   const [suche, setSuche] = useState('')
   const [seite, setSeite] = useState(1)
-  const ITEMS_PRO_SEITE = 50
+  const [proSeite, setProSeite] = useState(() => {
+    const gespeichert = localStorage.getItem('artikelProSeite')
+    return gespeichert ? Number(gespeichert) : 50
+  })
   if (!s || !summen) return null
   const q = suche.toLowerCase()
   const alle = s.artikel.filter((a) => !q || a.name.toLowerCase().includes(q) || a.kategorie?.toLowerCase().includes(q))
     .sort((a, b) => vergleiche(a.kategorie ?? '', b.kategorie ?? '') || vergleiche(a.name, b.name))
-  const anzahlSeiten = Math.ceil(alle.length / ITEMS_PRO_SEITE)
-  const start = (seite - 1) * ITEMS_PRO_SEITE
-  const ende = start + ITEMS_PRO_SEITE
+  const anzahlSeiten = Math.ceil(alle.length / proSeite)
+  const start = (seite - 1) * proSeite
+  const ende = start + proSeite
   const liste = alle.slice(start, ende)
   return (
     <>
       <h1>Artikel</h1>
       <input type="search" placeholder="Suchen…" value={suche} onChange={(e) => { setSuche(e.target.value); setSeite(1) }} />
-      <p className="hinweis">{alle.length} Artikel · Seite {seite} von {anzahlSeiten}</p>
+      <div className="zeile" style={{ marginTop: '8px' }}>
+        <label style={{ flex: 'none', width: 'auto' }}>
+          Pro Seite
+          <select value={proSeite} onChange={(e) => { const v = Number(e.target.value); setProSeite(v); localStorage.setItem('artikelProSeite', String(v)); setSeite(1) }}>
+            <option value={10}>10</option>
+            <option value={25}>25</option>
+            <option value={50}>50</option>
+          </select>
+        </label>
+        <p className="hinweis" style={{ flex: 1, margin: 0 }}>{alle.length} Artikel · Seite {seite} von {anzahlSeiten}</p>
+      </div>
       <ul className="liste">
         {liste.map((a) => (
           <li key={a.id}>
