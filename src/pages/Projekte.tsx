@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, vergleiche } from '../db'
 import { useStammdaten } from '../lib/hooks'
 import { projektAendern, projektAnlegen } from '../lib/ops'
+import Paginierung from '../components/Paginierung'
 
 export default function Projekte() {
   const s = useStammdaten()
@@ -14,6 +15,8 @@ export default function Projekte() {
   })
   const [name, setName] = useState('')
   const [archivZeigen, setArchivZeigen] = useState(false)
+  const [seite, setSeite] = useState(1)
+  const [proSeite, setProSeite] = useState(50)
   if (!s || !zaehler) return null
 
   async function neu(ev: FormEvent) {
@@ -23,6 +26,9 @@ export default function Projekte() {
   }
 
   const liste = s.projekte.filter((p) => archivZeigen || !p.archiviert).sort((a, b) => vergleiche(a.name, b.name))
+  const start = (seite - 1) * proSeite
+  const ende = start + proSeite
+  const seiteListe = liste.slice(start, ende)
   return (
     <>
       <h1>Projekte</h1>
@@ -30,8 +36,16 @@ export default function Projekte() {
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Neues Projekt" />
         <button type="submit" className="primaer">Anlegen</button>
       </form>
+      <Paginierung
+        gesamt={liste.length}
+        proSeite={proSeite}
+        aufSeite={seite}
+        onSeite={setSeite}
+        onProSeite={setProSeite}
+        speicherKey="projekteProSeite"
+      />
       <ul className="liste">
-        {liste.map((p) => (
+        {seiteListe.map((p) => (
           <li key={p.id} className="karte">
             <div className="eintrag">
               <Link to={`/?projekt=${p.id}`}>
