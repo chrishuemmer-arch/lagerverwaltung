@@ -5,6 +5,7 @@ import { db, platzCode, vergleiche } from '../db'
 import { useStammdaten } from '../lib/hooks'
 import { scanZiel } from '../lib/scan'
 import EintragZeile from '../components/EintragZeile'
+import Paginierung from '../components/Paginierung'
 
 const Scanner = lazy(() => import('../components/Scanner'))
 
@@ -14,6 +15,8 @@ export default function Bestand() {
   const [params, setParams] = useSearchParams()
   const [suche, setSuche] = useState('')
   const [scannen, setScannen] = useState(false)
+  const [seite, setSeite] = useState(1)
+  const [proSeite, setProSeite] = useState(50)
   const navigate = useNavigate()
   const projektId = Number(params.get('projekt')) || undefined
   const ortId = Number(params.get('ort')) || undefined
@@ -42,6 +45,10 @@ export default function Bestand() {
       })
       .sort((a, b) => vergleiche(s.art.get(a.artikelId)?.name ?? '', s.art.get(b.artikelId)?.name ?? ''))
   }, [s, eintraege, suche, projektId, ortId, lagerId])
+
+  const start = (seite - 1) * proSeite
+  const ende = start + proSeite
+  const seiteListe = liste.slice(start, ende)
 
   if (!s || !eintraege) return null
   const summe = liste.reduce((n, e) => n + e.menge, 0)
@@ -75,7 +82,17 @@ export default function Bestand() {
           <p>Leg zuerst unter <Link to="/orte">Orte &amp; Plätze</Link> deine Regale an und dann geht's los mit <Link to="/einlagern">Einlagern</Link>.</p>
         </div>
       ) : (
-        <ul className="liste">{liste.map((e) => <EintragZeile key={e.id} s={s} e={e} />)}</ul>
+        <>
+          <Paginierung
+            gesamt={liste.length}
+            proSeite={proSeite}
+            aufSeite={seite}
+            onSeite={setSeite}
+            onProSeite={setProSeite}
+            speicherKey="bestandProSeite"
+          />
+          <ul className="liste">{seiteListe.map((e) => <EintragZeile key={e.id} s={s} e={e} />)}</ul>
+        </>
       )}
       {scannen && (
         <Suspense fallback={null}><Scanner onClose={() => setScannen(false)} onResult={async (t) => navigate(await scanZiel(t))} /></Suspense>

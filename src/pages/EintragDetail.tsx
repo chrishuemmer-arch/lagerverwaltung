@@ -6,6 +6,7 @@ import { imAktuellen, ortText, useStammdaten, type Stammdaten } from '../lib/hoo
 import { eintragNotiz, entnehmen, umlagern } from '../lib/ops'
 import { Wechseln } from '../components/LagerWahl'
 import OrtWahl, { ProjektWahl, type OrtWert } from '../components/OrtWahl'
+import Paginierung from '../components/Paginierung'
 
 export default function EintragDetail() {
   const id = Number(useParams().id)
@@ -25,6 +26,8 @@ export default function EintragDetail() {
   const [notiz, setNotiz] = useState('')
   const [notizBearbeiten, setNotizBearbeiten] = useState<string>()
   const [laeuft, setLaeuft] = useState(false)
+  const [seite, setSeite] = useState(1)
+  const [proSeite, setProSeite] = useState(50)
   const sperre = useRef(false)
 
   if (!s || e === undefined) return e === undefined && s ? <p className="leer">Eintrag nicht (mehr) vorhanden. <Link to="/">Zum Bestand</Link></p> : null
@@ -116,7 +119,19 @@ export default function EintragDetail() {
       <p><Link to={`/einlagern?artikel=${e.artikelId}${e.platzId != null ? `&platz=${e.platzId}` : ''}`}>+ Weitere von diesem Artikel einlagern</Link> · <Link to={`/artikel/${e.artikelId}`}>Artikel bearbeiten</Link></p>
 
       <h2>Verlauf</h2>
-      <Verlauf s={s} liste={verlauf ?? []} />
+      {verlauf && verlauf.length > 0 ? (
+        <>
+          <Paginierung
+            gesamt={verlauf.length}
+            proSeite={proSeite}
+            aufSeite={seite}
+            onSeite={setSeite}
+            onProSeite={setProSeite}
+            speicherKey="verlaufProSeite"
+          />
+          <Verlauf s={s} liste={verlauf.slice((seite - 1) * proSeite, seite * proSeite)} />
+        </>
+      ) : <Verlauf s={s} liste={[]} />}
     </>
   )
 }

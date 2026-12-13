@@ -5,11 +5,14 @@ import { db, vergleiche, type Eintrag } from '../db'
 import { kofferraumVon, ortText, useStammdaten } from '../lib/hooks'
 import { umlagern } from '../lib/ops'
 import EintragZeile from '../components/EintragZeile'
+import Paginierung from '../components/Paginierung'
 
 export default function Kofferraum() {
   const s = useStammdaten()
   const eintraege = useLiveQuery(() => db.eintraege.toArray())
   const [laeuft, setLaeuft] = useState(false)
+  const [seite, setSeite] = useState(1)
+  const [proSeite, setProSeite] = useState(50)
   const sperre = useRef(false)
   if (!s || !eintraege) return null
   if (!s.aktuell) return <p className="leer">Wähle oben ein Lager.</p>
@@ -30,6 +33,9 @@ export default function Kofferraum() {
   const fehlend = zeilen.filter((z) => z.fehlt > 0)
   const imKofferraum = eintraege.filter((e) => kIds.has(e.ortId))
     .sort((a, b) => vergleiche(s.art.get(a.artikelId)?.name ?? '', s.art.get(b.artikelId)?.name ?? ''))
+  const start = (seite - 1) * proSeite
+  const ende = start + proSeite
+  const seiteListe = imKofferraum.slice(start, ende)
 
   async function einpacken(e: Eintrag, menge: number) {
     if (sperre.current) return
@@ -80,7 +86,19 @@ export default function Kofferraum() {
         ))}
       </ul>
       <h2>Aktuell im Kofferraum</h2>
-      {imKofferraum.length ? <ul className="liste">{imKofferraum.map((e) => <EintragZeile key={e.id} s={s} e={e} />)}</ul> : <p className="hinweis">Leer.</p>}
+      {imKofferraum.length ? (
+        <>
+          <Paginierung
+            gesamt={imKofferraum.length}
+            proSeite={proSeite}
+            aufSeite={seite}
+            onSeite={setSeite}
+            onProSeite={setProSeite}
+            speicherKey="kofferraumProSeite"
+          />
+          <ul className="liste">{seiteListe.map((e) => <EintragZeile key={e.id} s={s} e={e} />)}</ul>
+        </>
+      ) : <p className="hinweis">Leer.</p>}
     </>
   )
 }

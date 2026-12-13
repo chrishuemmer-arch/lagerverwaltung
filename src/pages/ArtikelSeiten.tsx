@@ -6,6 +6,7 @@ import { sollMenge, useStammdaten } from '../lib/hooks'
 import { artikelAnlegen, artikelAendern, artikelLoeschen, sollSetzen } from '../lib/ops'
 import { synchronisieren } from '../lib/sync'
 import EintragZeile from '../components/EintragZeile'
+import Paginierung from '../components/Paginierung'
 
 export function ArtikelListe() {
   const s = useStammdaten()
@@ -16,10 +17,7 @@ export function ArtikelListe() {
   })
   const [suche, setSuche] = useState('')
   const [seite, setSeite] = useState(1)
-  const [proSeite, setProSeite] = useState(() => {
-    const gespeichert = localStorage.getItem('artikelProSeite')
-    return gespeichert ? Number(gespeichert) : 50
-  })
+  const [proSeite, setProSeite] = useState(50)
   const [neuName, setNeuName] = useState('')
   const [neuKategorie, setNeuKategorie] = useState('')
   const [neuMitSN, setNeuMitSN] = useState(true)
@@ -29,7 +27,6 @@ export function ArtikelListe() {
   const q = suche.toLowerCase()
   const alle = s.artikel.filter((a) => !q || a.name.toLowerCase().includes(q) || a.kategorie?.toLowerCase().includes(q))
     .sort((a, b) => vergleiche(a.kategorie ?? '', b.kategorie ?? '') || vergleiche(a.name, b.name))
-  const anzahlSeiten = Math.ceil(alle.length / proSeite)
   const start = (seite - 1) * proSeite
   const ende = start + proSeite
   const liste = alle.slice(start, ende)
@@ -84,17 +81,14 @@ export function ArtikelListe() {
         </button>
       </div>
       <input type="search" placeholder="Suchen…" value={suche} onChange={(e) => { setSuche(e.target.value); setSeite(1) }} />
-      <div className="zeile" style={{ marginTop: '8px' }}>
-        <label style={{ flex: 'none', width: 'auto' }}>
-          Pro Seite
-          <select value={proSeite} onChange={(e) => { const v = Number(e.target.value); setProSeite(v); localStorage.setItem('artikelProSeite', String(v)); setSeite(1) }}>
-            <option value={10}>10</option>
-            <option value={25}>25</option>
-            <option value={50}>50</option>
-          </select>
-        </label>
-        <p className="hinweis" style={{ flex: 1, margin: 0 }}>{alle.length} Artikel · Seite {seite} von {anzahlSeiten}</p>
-      </div>
+      <Paginierung
+        gesamt={alle.length}
+        proSeite={proSeite}
+        aufSeite={seite}
+        onSeite={setSeite}
+        onProSeite={setProSeite}
+        speicherKey="artikelProSeite"
+      />
       <ul className="liste">
         {liste.map((a) => (
           <li key={a.id}>
@@ -108,12 +102,6 @@ export function ArtikelListe() {
           </li>
         ))}
       </ul>
-      {anzahlSeiten > 1 && (
-        <div className="zeile" style={{ justifyContent: 'center', marginTop: '12px' }}>
-          <button type="button" onClick={() => setSeite(seite - 1)} disabled={seite === 1}>← Zurück</button>
-          <button type="button" onClick={() => setSeite(seite + 1)} disabled={seite === anzahlSeiten}>Weiter →</button>
-        </div>
-      )}
       {!s.artikel.length && <p className="leer">Artikel entstehen beim <Link to="/einlagern">Einlagern</Link>.</p>}
     </>
   )

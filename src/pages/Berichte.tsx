@@ -2,12 +2,15 @@ import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, platzCode, vergleiche } from '../db'
 import { useStammdaten, ortText } from '../lib/hooks'
+import Paginierung from '../components/Paginierung'
 
 export default function Berichte() {
   const s = useStammdaten()
   const eintraege = useLiveQuery(() => db.eintraege.toArray())
   const [projektId, setProjektId] = useState<number | undefined>(undefined)
   const [datum, setDatum] = useState<string>(new Date().toISOString().split('T')[0])
+  const [seite, setSeite] = useState(1)
+  const [proSeite, setProSeite] = useState(50)
 
   const liste = useMemo(() => {
     if (!s || !eintraege) return []
@@ -21,6 +24,9 @@ export default function Berichte() {
   }, [s, eintraege, projektId])
 
   const summe = liste.reduce((n, e) => n + e.menge, 0)
+  const start = (seite - 1) * proSeite
+  const ende = start + proSeite
+  const seiteListe = liste.slice(start, ende)
 
   function exportCsv() {
     if (!s || liste.length === 0) return
@@ -115,8 +121,16 @@ export default function Berichte() {
       </section>
 
       <h2>Vorschau</h2>
+      <Paginierung
+        gesamt={liste.length}
+        proSeite={proSeite}
+        aufSeite={seite}
+        onSeite={setSeite}
+        onProSeite={setProSeite}
+        speicherKey="berichteProSeite"
+      />
       <ul className="liste">
-        {liste.map((e) => {
+        {seiteListe.map((e) => {
           const art = s.art.get(e.artikelId)
           const p = e.platzId != null ? s.platz.get(e.platzId) : undefined
           const proj = e.projektId != null ? s.projekt.get(e.projektId) : undefined
