@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, vergleiche, type Artikel } from '../db'
 import { sollMenge, useStammdaten } from '../lib/hooks'
-import { artikelAendern, artikelLoeschen, sollSetzen } from '../lib/ops'
+import { artikelAnlegen, artikelAendern, artikelLoeschen, sollSetzen } from '../lib/ops'
 import { synchronisieren } from '../lib/sync'
 import EintragZeile from '../components/EintragZeile'
 
@@ -20,6 +20,11 @@ export function ArtikelListe() {
     const gespeichert = localStorage.getItem('artikelProSeite')
     return gespeichert ? Number(gespeichert) : 50
   })
+  const [neuName, setNeuName] = useState('')
+  const [neuKategorie, setNeuKategorie] = useState('')
+  const [neuMitSN, setNeuMitSN] = useState(true)
+  const [neuProjektId, setNeuProjektId] = useState<number>()
+  const [laeuft, setLaeuft] = useState(false)
   if (!s || !summen) return null
   const q = suche.toLowerCase()
   const alle = s.artikel.filter((a) => !q || a.name.toLowerCase().includes(q) || a.kategorie?.toLowerCase().includes(q))
@@ -28,9 +33,56 @@ export function ArtikelListe() {
   const start = (seite - 1) * proSeite
   const ende = start + proSeite
   const liste = alle.slice(start, ende)
+  const kategorien = [...new Set(s.artikel.map((x) => x.kategorie).filter(Boolean))] as string[]
+
+  async function neuArtikel() {
+    if (!neuName.trim()) return
+    setLaeuft(true)
+    try {
+      const id = await artikelAnlegen({
+        name: neuName.trim(),
+        kategorie: neuKategorie.trim() || undefined,
+        mitSeriennummer: neuMitSN,
+      })
+      if (neuProjektId != null) {
+        await artikelAendern(id, { projektId: neuProjektId })
+      }
+      setNeuName('')
+      setNeuKategorie('')
+      setNeuProjektId(undefined)
+    } finally {
+      setLaeuft(false)
+    }
+  }
+
   return (
     <>
       <h1>Artikel</h1>
+      <div className="formular karte" style={{ marginBottom: '12px' }}>
+        <h2>Neuer Artikel</h2>
+        <label>Name<input value={neuName} onChange={(e) => setNeuName(e.target.value)} placeholder="z. B. Samsung 870 EVO 1TB" /></label>
+        <label>
+          Kategorie
+          <input value={neuKategorie} onChange={(e) => setNeuKategorie(e.target.value)} list="kat" placeholder="z. B. SSD, RAM, Kabel" />
+          <datalist id="kat">{kategorien.map((k) => <option key={k} value={k} />)}</datalist>
+        </label>
+        <label>
+          Projekt
+          <select value={neuProjektId ?? ''} onChange={(e) => setNeuProjektId(Number(e.target.value) || undefined)}>
+            <option value="">– kein Projekt –</option>
+            {s.projekte.filter((p) => !p.archiviert).map((p) => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </select>
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={neuMitSN} onChange={(e) => setNeuMitSN(e.target.checked)} />
+          Hat Seriennummern (jedes Stück einzeln erfassen)
+        </label>
+        <button type="button" className="primaer" onClick={neuArtikel} disabled={laeuft || !neuName.trim()}>
+          {laeuft ? 'Speichert...' : 'Artikel anlegen'}
+        </button>
+      </div>
       <input type="search" placeholder="Suchen…" value={suche} onChange={(e) => { setSuche(e.target.value); setSeite(1) }} />
       <div className="zeile" style={{ marginTop: '8px' }}>
         <label style={{ flex: 'none', width: 'auto' }}>
