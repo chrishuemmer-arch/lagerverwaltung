@@ -151,6 +151,7 @@ export default function Mehr() {
 }
 
 function PasswortAendern() {
+  const [altesPasswort, setAltesPasswort] = useState('')
   const [neuesPasswort, setNeuesPasswort] = useState('')
   const [passwortBestaetigung, setPasswortBestaetigung] = useState('')
   const [meldung, setMeldung] = useState<{ ok: boolean; text: string }>()
@@ -161,7 +162,7 @@ function PasswortAendern() {
     setMeldung(undefined)
 
     if (neuesPasswort !== passwortBestaetigung) {
-      setMeldung({ ok: false, text: 'Passwörter stimmen nicht überein' })
+      setMeldung({ ok: false, text: 'Neue Passwörter stimmen nicht überein' })
       return
     }
 
@@ -172,11 +173,24 @@ function PasswortAendern() {
 
     setLaeuft(true)
     try {
+      // Zuerst altes Passwort verifizieren
+      const { error: loginError } = await supabase.auth.signInWithPassword({
+        email: (await supabase.auth.getUser()).data.user?.email ?? '',
+        password: altesPasswort
+      })
+
+      if (loginError) {
+        setMeldung({ ok: false, text: 'Altes Passwort ist falsch' })
+        return
+      }
+
+      // Dann neues Passwort setzen
       const { error } = await supabase.auth.updateUser({ password: neuesPasswort })
       if (error) {
         setMeldung({ ok: false, text: error.message })
       } else {
         setMeldung({ ok: true, text: 'Passwort erfolgreich geändert ✓' })
+        setAltesPasswort('')
         setNeuesPasswort('')
         setPasswortBestaetigung('')
       }
@@ -187,9 +201,9 @@ function PasswortAendern() {
 
   return (
     <form onSubmit={aendern} className="formular">
-      <p className="hinweis">Ändere dein Login-Passwort für Supabase Auth.</p>
+      <label>Altes Passwort<input type="password" value={altesPasswort} onChange={(e) => setAltesPasswort(e.target.value)} required autoComplete="current-password" /></label>
       <label>Neues Passwort<input type="password" value={neuesPasswort} onChange={(e) => setNeuesPasswort(e.target.value)} required minLength={6} autoComplete="new-password" /></label>
-      <label>Passwort bestätigen<input type="password" value={passwortBestaetigung} onChange={(e) => setPasswortBestaetigung(e.target.value)} required minLength={6} autoComplete="new-password" /></label>
+      <label>Neues Passwort bestätigen<input type="password" value={passwortBestaetigung} onChange={(e) => setPasswortBestaetigung(e.target.value)} required minLength={6} autoComplete="new-password" /></label>
       {meldung && <p className={meldung.ok ? 'ok' : 'fehler'}>{meldung.text}</p>}
       <button type="submit" className="primaer" disabled={laeuft}>{laeuft ? 'Ändert...' : 'Passwort ändern'}</button>
     </form>
