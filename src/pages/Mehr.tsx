@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, vergleiche } from '../db'
@@ -7,6 +7,7 @@ import { alteDatenAufGeraet, altesBackupLesen, exportieren, inLagerUebernehmen }
 import { lagerAnlegen, lagerUmbenennen, profilAendern } from '../lib/ops'
 import { setAktuellesLager } from '../lib/aktuell'
 import { abmelden, cacheLeeren, synchronisieren } from '../lib/sync'
+import { supabase } from '../lib/supabase'
 import { Verlauf } from './EintragDetail'
 
 export default function Mehr() {
@@ -132,6 +133,11 @@ export default function Mehr() {
         <button type="button" onClick={abmelden}>Abmelden</button>
       </section>
 
+      <section className="karte formular">
+        <h2>Passwort ändern</h2>
+        <PasswortAendern />
+      </section>
+
       <h2>Letzte Bewegungen</h2>
       {s.aktuell && <label className="check"><input type="checkbox" checked={nurHier} onChange={(e) => setNurHier(e.target.checked)} /> Nur {s.aktuell.name}</label>}
       <Verlauf s={s} liste={liste} />
@@ -141,5 +147,51 @@ export default function Mehr() {
         <small>Lagerverwaltung von Feline Systems Ltd.</small>
       </section>
     </>
+  )
+}
+
+function PasswortAendern() {
+  const [neuesPasswort, setNeuesPasswort] = useState('')
+  const [passwortBestaetigung, setPasswortBestaetigung] = useState('')
+  const [meldung, setMeldung] = useState<{ ok: boolean; text: string }>()
+  const [laeuft, setLaeuft] = useState(false)
+
+  async function aendern(ev: FormEvent) {
+    ev.preventDefault()
+    setMeldung(undefined)
+
+    if (neuesPasswort !== passwortBestaetigung) {
+      setMeldung({ ok: false, text: 'Passwörter stimmen nicht überein' })
+      return
+    }
+
+    if (neuesPasswort.length < 6) {
+      setMeldung({ ok: false, text: 'Passwort muss mindestens 6 Zeichen lang sein' })
+      return
+    }
+
+    setLaeuft(true)
+    try {
+      const { error } = await supabase.auth.updateUser({ password: neuesPasswort })
+      if (error) {
+        setMeldung({ ok: false, text: error.message })
+      } else {
+        setMeldung({ ok: true, text: 'Passwort erfolgreich geändert ✓' })
+        setNeuesPasswort('')
+        setPasswortBestaetigung('')
+      }
+    } finally {
+      setLaeuft(false)
+    }
+  }
+
+  return (
+    <form onSubmit={aendern} className="formular">
+      <p className="hinweis">Ändere dein Login-Passwort für Supabase Auth.</p>
+      <label>Neues Passwort<input type="password" value={neuesPasswort} onChange={(e) => setNeuesPasswort(e.target.value)} required minLength={6} autoComplete="new-password" /></label>
+      <label>Passwort bestätigen<input type="password" value={passwortBestaetigung} onChange={(e) => setPasswortBestaetigung(e.target.value)} required minLength={6} autoComplete="new-password" /></label>
+      {meldung && <p className={meldung.ok ? 'ok' : 'fehler'}>{meldung.text}</p>}
+      <button type="submit" className="primaer" disabled={laeuft}>{laeuft ? 'Ändert...' : 'Passwort ändern'}</button>
+    </form>
   )
 }
