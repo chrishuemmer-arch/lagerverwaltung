@@ -18,19 +18,24 @@ export function ArtikelListe() {
   const [suche, setSuche] = useState('')
   const [seite, setSeite] = useState(1)
   const [proSeite, setProSeite] = useState(50)
+  const [kategorieFilter, setKategorieFilter] = useState<string>()
   const [neuName, setNeuName] = useState('')
   const [neuKategorie, setNeuKategorie] = useState('')
   const [neuMitSN, setNeuMitSN] = useState(true)
   const [neuProjektId, setNeuProjektId] = useState<number>()
   const [laeuft, setLaeuft] = useState(false)
   if (!s || !summen) return null
+  const kategorien = [...new Set(s.artikel.map((x) => x.kategorie).filter(Boolean))] as string[]
   const q = suche.toLowerCase()
-  const alle = s.artikel.filter((a) => !q || a.name.toLowerCase().includes(q) || a.kategorie?.toLowerCase().includes(q))
+  const alle = s.artikel.filter((a) => {
+    if (kategorieFilter && a.kategorie !== kategorieFilter) return false
+    if (!q) return true
+    return a.name.toLowerCase().includes(q) || a.kategorie?.toLowerCase().includes(q)
+  })
     .sort((a, b) => vergleiche(a.kategorie ?? '', b.kategorie ?? '') || vergleiche(a.name, b.name))
   const start = (seite - 1) * proSeite
   const ende = start + proSeite
   const liste = alle.slice(start, ende)
-  const kategorien = [...new Set(s.artikel.map((x) => x.kategorie).filter(Boolean))] as string[]
 
   async function neuArtikel() {
     if (!neuName.trim()) return
@@ -81,6 +86,17 @@ export function ArtikelListe() {
         </button>
       </div>
       <input type="search" placeholder="Suchen…" value={suche} onChange={(e) => { setSuche(e.target.value); setSeite(1) }} />
+      <div className="zeile" style={{ marginTop: '8px' }}>
+        <label style={{ flex: 1 }}>
+          Kategorie
+          <select value={kategorieFilter ?? ''} onChange={(e) => { setKategorieFilter(e.target.value || undefined); setSeite(1) }}>
+            <option value="">Alle Kategorien</option>
+            {kategorien.map((k) => (
+              <option key={k} value={k}>{k}</option>
+            ))}
+          </select>
+        </label>
+      </div>
       <Paginierung
         gesamt={alle.length}
         proSeite={proSeite}
