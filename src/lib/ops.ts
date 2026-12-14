@@ -75,5 +75,7 @@ export const projektAendern = async (id: number, f: { name?: string; archiviert?
 
 export const lagerUmbenennen = async (id: number, name: string) => fertig(await supabase.from('lager').update({ name }).eq('id', id))
 
+export const lagerLoeschen = async (id: number) => fertig(await supabase.from('lager').delete().eq('id', id))
+
 export const profilAendern = async (id: string, f: { name?: string; freigegeben?: boolean; admin?: boolean }) =>
   fertig(await supabase.from('profile').update(f).eq('id', id))

@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, vergleiche } from '../db'
 import { useStammdaten } from '../lib/hooks'
 import { alteDatenAufGeraet, altesBackupLesen, exportieren, inLagerUebernehmen } from '../lib/backup'
-import { lagerAnlegen, lagerUmbenennen, profilAendern } from '../lib/ops'
+import { lagerAnlegen, lagerLoeschen, lagerUmbenennen, profilAendern } from '../lib/ops'
 import { setAktuellesLager } from '../lib/aktuell'
 import { abmelden, cacheLeeren, synchronisieren } from '../lib/sync'
 import { supabase } from '../lib/supabase'
@@ -14,13 +14,22 @@ export default function Mehr() {
   const s = useStammdaten()
   const verlauf = useLiveQuery(() => db.bewegungen.orderBy('zeit').reverse().limit(50).toArray())
   const altAufGeraet = useLiveQuery(() => alteDatenAufGeraet().catch(() => undefined))
+  const eintraegeProLager = useLiveQuery(async () => {
+    const alle = await db.eintraege.toArray()
+    const m = new Map<number, number>()
+    for (const e of alle) {
+      const ort = await db.orte.get(e.ortId)
+      if (ort) m.set(ort.lagerId, (m.get(ort.lagerId) ?? 0) + 1)
+    }
+    return m
+  })
   const datei = useRef<HTMLInputElement>(null)
   const [meldung, setMeldung] = useState<{ ok: boolean; text: string }>()
   const [laeuft, setLaeuft] = useState(false)
   const [nurHier, setNurHier] = useState(true)
   const [syncLaeuft, setSyncLaeuft] = useState(false)
   useEffect(() => setMeldung(undefined), [s?.aktuell?.id])
-  if (!s || !verlauf || !s.ich) return null
+  if (!s || !verlauf || !s.ich || !eintraegeProLager) return null
   const ich = s.ich
 
   async function uebernehmen(quelle: () => Promise<Parameters<typeof inLagerUebernehmen>[1]>) {
@@ -56,17 +65,30 @@ export default function Mehr() {
       <section className="karte formular">
         <h2>Lager</h2>
         <ul className="liste">
-          {[...s.lager].sort((a, b) => vergleiche(a.name, b.name)).map((l) => (
-            <li key={l.id} className="eintrag">
-              <div>
-                <strong>{l.name}</strong>
-                <small>verantwortlich: {(l.verantwortlich && s.profil.get(l.verantwortlich)?.name) || '–'}</small>
-              </div>
-              {(l.verantwortlich === ich.id || ich.admin) && (
-                <button type="button" onClick={async () => { const n = prompt('Name', l.name)?.trim(); if (n) await lagerUmbenennen(l.id, n) }}>Umbenennen</button>
-              )}
-            </li>
-          ))}
+          {[...s.lager].sort((a, b) => vergleiche(a.name, b.name)).map((l) => {
+            const eintraege = eintraegeProLager.get(l.id) ?? 0
+            return (
+              <li key={l.id} className="eintrag">
+                <div>
+                  <strong>{l.name}</strong>
+                  <small>verantwortlich: {(l.verantwortlich && s.profil.get(l.verantwortlich)?.name) || '–'} · {eintraege} Einträge</small>
+                </div>
+                {(l.verantwortlich === ich.id || ich.admin) && (
+                  <div className="zeile eng">
+                    <button type="button" onClick={async () => { const n = prompt('Name', l.name)?.trim(); if (n) await lagerUmbenennen(l.id, n) }}>Umbenennen</button>
+                    {ich.admin && eintraege === 0 && (
+                      <button type="button" className="gefahr" onClick={async () => {
+                        if (confirm(`„${l.name}" wirklich löschen?`)) {
+                          await lagerLoeschen(l.id)
+                          if (s.aktuell?.id === l.id) setAktuellesLager(undefined)
+                        }
+                      }}>Löschen</button>
+                    )}
+                  </div>
+                )}
+              </li>
+            )
+          })}
         </ul>
         <button type="button" onClick={async () => { const n = prompt('Name des neuen Lagers')?.trim(); if (n) setAktuellesLager(await lagerAnlegen(n)) }}>+ Neues Lager</button>
       </section>
