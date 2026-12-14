@@ -14,7 +14,7 @@ export default defineConfig({
         short_name: 'FeliStore',
         description: 'FeliStore – Lagerverwaltung von Feline Systems Ltd.',
         lang: 'de',
-        theme_color: '#1f4e79',
+        theme_color: '#8080fe',
         background_color: '#f4f6f8',
         display: 'standalone',
         icons: [
