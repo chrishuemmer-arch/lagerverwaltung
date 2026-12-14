@@ -115,7 +115,7 @@ fieldset { border: 1px dashed var(--rand); border-radius: 8px; display: flex; fl
   .etikett { page-break-inside: avoid; }
 }
 
-.kopf { position: sticky; top: 0; z-index: 5; background: #1f4e79; color: #fff; padding: 8px 12px calc(8px); padding-top: calc(8px + env(safe-area-inset-top)); }
+.kopf { position: sticky; top: 0; z-index: 5; background: var(--blau); color: #fff; padding: 8px 12px calc(8px); padding-top: calc(8px + env(safe-area-inset-top)); }
 .kopf label { color: #fff; display: flex; flex-direction: row; align-items: center; gap: 8px; max-width: 720px; margin: 0 auto; font-weight: 600; }
 .kopf select { flex: 1; color: var(--text); background: #fff; min-height: 40px; }
 .kopf.fremd { background: #e67e22; }
