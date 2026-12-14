@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, vergleiche } from '../db'
 import { useStammdaten } from '../lib/hooks'
 import { alteDatenAufGeraet, altesBackupLesen, exportieren, inLagerUebernehmen } from '../lib/backup'
-import { lagerAnlegen, lagerLoeschen, lagerUmbenennen, profilAendern } from '../lib/ops'
+import { lagerAnlegen, lagerLoeschen, lagerUmbenennen, profilAendern, profilLoeschen } from '../lib/ops'
 import { setAktuellesLager } from '../lib/aktuell'
 import { abmelden, cacheLeeren, synchronisieren } from '../lib/sync'
 import { supabase } from '../lib/supabase'
@@ -105,9 +105,16 @@ export default function Mehr() {
                   <small>{p.freigegeben ? (p.admin ? 'Admin' : 'freigeschaltet') : 'wartet auf Freischaltung'}</small>
                 </div>
                 {p.id !== ich.id && (
-                  <button type="button" onClick={() => profilAendern(p.id, { freigegeben: !p.freigegeben })}>
-                    {p.freigegeben ? 'Sperren' : 'Freischalten'}
-                  </button>
+                  <div className="zeile eng">
+                    <button type="button" onClick={() => profilAendern(p.id, { freigegeben: !p.freigegeben })}>
+                      {p.freigegeben ? 'Sperren' : 'Freischalten'}
+                    </button>
+                    <button type="button" className="gefahr" onClick={async () => {
+                      if (confirm(`„${p.name}" wirklich löschen? Dies kann nicht rückgängig gemacht werden.`)) {
+                        await profilLoeschen(p.id)
+                      }
+                    }}>Löschen</button>
+                  </div>
                 )}
               </li>
             ))}

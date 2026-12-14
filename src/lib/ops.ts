@@ -79,3 +79,5 @@ export const lagerLoeschen = async (id: number) => fertig(await supabase.from('l
 
 export const profilAendern = async (id: string, f: { name?: string; freigegeben?: boolean; admin?: boolean }) =>
   fertig(await supabase.from('profile').update(f).eq('id', id))
+
+export const profilLoeschen = async (id: string) => fertig(await supabase.from('profile').delete().eq('id', id))
