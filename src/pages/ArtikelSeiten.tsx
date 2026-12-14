@@ -12,9 +12,15 @@ export function ArtikelListe() {
   const s = useStammdaten()
   const summen = useLiveQuery(async () => {
     const m = new Map<number, number>()
-    for (const e of await db.eintraege.toArray()) m.set(e.artikelId, (m.get(e.artikelId) ?? 0) + e.menge)
+    const eintraege = await db.eintraege.toArray()
+    for (const e of eintraege) {
+      const ort = await db.orte.get(e.ortId)
+      if (ort && s?.aktuell && ort.lagerId === s.aktuell.id) {
+        m.set(e.artikelId, (m.get(e.artikelId) ?? 0) + e.menge)
+      }
+    }
     return m
-  })
+  }, [s?.aktuell?.id])
   const [suche, setSuche] = useState('')
   const [seite, setSeite] = useState(1)
   const [proSeite, setProSeite] = useState(50)
@@ -32,6 +38,7 @@ export function ArtikelListe() {
     if (!q) return true
     return a.name.toLowerCase().includes(q) || a.kategorie?.toLowerCase().includes(q)
   })
+    .filter((a) => (summen.get(a.id) ?? 0) > 0)
     .sort((a, b) => vergleiche(a.kategorie ?? '', b.kategorie ?? '') || vergleiche(a.name, b.name))
   const start = (seite - 1) * proSeite
   const ende = start + proSeite
@@ -60,65 +67,70 @@ export function ArtikelListe() {
   return (
     <>
       <h1>Artikel</h1>
-      <div className="formular karte" style={{ marginBottom: '12px' }}>
-        <h2>Neuer Artikel</h2>
-        <label>Name<input value={neuName} onChange={(e) => setNeuName(e.target.value)} placeholder="z. B. Samsung 870 EVO 1TB" /></label>
-        <label>
-          Kategorie
-          <input value={neuKategorie} onChange={(e) => setNeuKategorie(e.target.value)} list="kat" placeholder="z. B. SSD, RAM, Kabel" />
-          <datalist id="kat">{kategorien.map((k) => <option key={k} value={k} />)}</datalist>
-        </label>
-        <label>
-          Projekt
-          <select value={neuProjektId ?? ''} onChange={(e) => setNeuProjektId(Number(e.target.value) || undefined)}>
-            <option value="">– kein Projekt –</option>
-            {s.projekte.filter((p) => !p.archiviert).map((p) => (
-              <option key={p.id} value={p.id}>{p.name}</option>
+      {!s.aktuell && <p className="leer">Wähle oben ein Lager, um Artikel anzuzeigen.</p>}
+      {s.aktuell && (
+        <>
+          <div className="formular karte" style={{ marginBottom: '12px' }}>
+            <h2>Neuer Artikel</h2>
+            <label>Name<input value={neuName} onChange={(e) => setNeuName(e.target.value)} placeholder="z. B. Samsung 870 EVO 1TB" /></label>
+            <label>
+              Kategorie
+              <input value={neuKategorie} onChange={(e) => setNeuKategorie(e.target.value)} list="kat" placeholder="z. B. SSD, RAM, Kabel" />
+              <datalist id="kat">{kategorien.map((k) => <option key={k} value={k} />)}</datalist>
+            </label>
+            <label>
+              Projekt
+              <select value={neuProjektId ?? ''} onChange={(e) => setNeuProjektId(Number(e.target.value) || undefined)}>
+                <option value="">– kein Projekt –</option>
+                {s.projekte.filter((p) => !p.archiviert).map((p) => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={neuMitSN} onChange={(e) => setNeuMitSN(e.target.checked)} />
+              Hat Seriennummern (jedes Stück einzeln erfassen)
+            </label>
+            <button type="button" className="primaer" onClick={neuArtikel} disabled={laeuft || !neuName.trim()}>
+              {laeuft ? 'Speichert...' : 'Artikel anlegen'}
+            </button>
+          </div>
+          <input type="search" placeholder="Suchen…" value={suche} onChange={(e) => { setSuche(e.target.value); setSeite(1) }} />
+          <div className="zeile" style={{ marginTop: '8px' }}>
+            <label style={{ flex: 1 }}>
+              Kategorie
+              <select value={kategorieFilter ?? ''} onChange={(e) => { setKategorieFilter(e.target.value || undefined); setSeite(1) }}>
+                <option value="">Alle Kategorien</option>
+                {kategorien.map((k) => (
+                  <option key={k} value={k}>{k}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <Paginierung
+            gesamt={alle.length}
+            proSeite={proSeite}
+            aufSeite={seite}
+            onSeite={setSeite}
+            onProSeite={setProSeite}
+            speicherKey="artikelProSeite"
+          />
+          <ul className="liste">
+            {liste.map((a) => (
+              <li key={a.id}>
+                <Link to={`/artikel/${a.id}`} className="eintrag">
+                  <div>
+                    <strong>{a.name}</strong>
+                    <small>{a.kategorie ?? 'ohne Kategorie'} · {summen.get(a.id) ?? 0} Stk.{a.mitSeriennummer ? ' · mit SN' : ''}</small>
+                  </div>
+                  {sollMenge(s, a.id) > 0 && <span className="tag">Kofferraum ≥ {sollMenge(s, a.id)}</span>}
+                </Link>
+              </li>
             ))}
-          </select>
-        </label>
-        <label className="check">
-          <input type="checkbox" checked={neuMitSN} onChange={(e) => setNeuMitSN(e.target.checked)} />
-          Hat Seriennummern (jedes Stück einzeln erfassen)
-        </label>
-        <button type="button" className="primaer" onClick={neuArtikel} disabled={laeuft || !neuName.trim()}>
-          {laeuft ? 'Speichert...' : 'Artikel anlegen'}
-        </button>
-      </div>
-      <input type="search" placeholder="Suchen…" value={suche} onChange={(e) => { setSuche(e.target.value); setSeite(1) }} />
-      <div className="zeile" style={{ marginTop: '8px' }}>
-        <label style={{ flex: 1 }}>
-          Kategorie
-          <select value={kategorieFilter ?? ''} onChange={(e) => { setKategorieFilter(e.target.value || undefined); setSeite(1) }}>
-            <option value="">Alle Kategorien</option>
-            {kategorien.map((k) => (
-              <option key={k} value={k}>{k}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <Paginierung
-        gesamt={alle.length}
-        proSeite={proSeite}
-        aufSeite={seite}
-        onSeite={setSeite}
-        onProSeite={setProSeite}
-        speicherKey="artikelProSeite"
-      />
-      <ul className="liste">
-        {liste.map((a) => (
-          <li key={a.id}>
-            <Link to={`/artikel/${a.id}`} className="eintrag">
-              <div>
-                <strong>{a.name}</strong>
-                <small>{a.kategorie ?? 'ohne Kategorie'} · {summen.get(a.id) ?? 0} Stk.{a.mitSeriennummer ? ' · mit SN' : ''}</small>
-              </div>
-              {sollMenge(s, a.id) > 0 && <span className="tag">Kofferraum ≥ {sollMenge(s, a.id)}</span>}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {!s.artikel.length && <p className="leer">Artikel entstehen beim <Link to="/einlagern">Einlagern</Link>.</p>}
+          </ul>
+          {!alle.length && <p className="leer">In „{s.aktuell.name}" sind noch keine Artikel vorhanden. <Link to="/einlagern">Einlagern</Link>.</p>}
+        </>
+      )}
     </>
   )
 }
