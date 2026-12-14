@@ -20,7 +20,7 @@ export default function Bestand() {
   const navigate = useNavigate()
   const projektId = Number(params.get('projekt')) || undefined
   const ortId = Number(params.get('ort')) || undefined
-  const lagerId = Number(params.get('lager')) || undefined
+  const lagerId = Number(params.get('lager')) || s?.aktuell?.id
 
   const setFilter = (key: string, v?: number) => {
     const p = new URLSearchParams(params)
