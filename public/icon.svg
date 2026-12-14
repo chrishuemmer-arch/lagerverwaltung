@@ -3,15 +3,13 @@
   <rect width="512" height="512" rx="96" fill="#8080fe"/>
   
   <!-- Katzen-Silhouette im Hintergrund (etwas dunkler) -->
-  <g fill="#6060c0" opacity="0.3">
-    <!-- Katzen-Kopf mit Ohren -->
-    <ellipse cx="256" cy="200" rx="180" ry="140"/>
-    <!-- Linke Ohr -->
-    <polygon points="140,100 180,30 220,100"/>
-    <!-- Rechte Ohr -->
-    <polygon points="292,100 332,30 372,100"/>
-    <!-- Katzen-Körper -->
-    <ellipse cx="256" cy="380" rx="120" ry="100"/>
+  <g fill="#6060c0" opacity="0.5">
+    <!-- Katzen-Körper (sitzend, von hinten) - volle Höhe -->
+    <ellipse cx="256" cy="300" rx="100" ry="140"/>
+    <!-- Katzen-Kopf (von hinten, wir sehen den Hinterkopf) -->
+    <ellipse cx="256" cy="180" rx="80" ry="70"/>
+    <!-- Geschwungener Schwanz -->
+    <path d="M 320 400 Q 400 380 380 320 Q 370 280 410 260" stroke="#6060c0" stroke-width="30" fill="none" stroke-linecap="round" opacity="0.5"/>
   </g>
   
   <!-- Lager-Regal im Vordergrund (weiß) -->
