@@ -2,7 +2,7 @@ import Dexie, { type EntityTable } from 'dexie'
 
 // Lokale Kopie der zentralen Supabase-Datenbank. Wird nur von sync.ts beschrieben.
 
-export type OrtTyp = 'lager' | 'kofferraum'
+export type OrtTyp = 'lager' | 'kofferraum' | 'versendet'
 
 export interface Profil {
   id: string

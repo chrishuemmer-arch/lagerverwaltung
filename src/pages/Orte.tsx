@@ -32,6 +32,7 @@ export default function Orte() {
           <select value={typ} onChange={(e) => setTyp(e.target.value as OrtTyp)}>
             <option value="lager">Lager</option>
             <option value="kofferraum">Kofferraum</option>
+            <option value="versendet">Versendet</option>
           </select>
           <button type="submit">Anlegen</button>
         </div>
@@ -94,7 +95,7 @@ function OrtKarte({ ort }: { ort: Ort }) {
       <div className="eintrag">
         <div>
           <strong>{ort.name}</strong>
-          <small>{ort.typ === 'kofferraum' ? 'Kofferraum' : 'Lager'} · {plaetze.length} Plätze · {belegt.gesamt} Einträge</small>
+          <small>{ort.typ === 'kofferraum' ? 'Kofferraum' : ort.typ === 'versendet' ? 'Versendet' : 'Lager'} · {plaetze.length} Plätze · {belegt.gesamt} Einträge</small>
         </div>
         <button type="button" onClick={() => setOffen(!offen)}>{offen ? 'Zu' : 'Bearbeiten'}</button>
       </div>

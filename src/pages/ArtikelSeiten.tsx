@@ -186,7 +186,7 @@ export function ArtikelDetail() {
             ))}
           </select>
         </label>
-        {s.aktuell && (
+        {s.aktuell && s.ich?.admin && (
           <label>
             Mindestmenge im Kofferraum ({s.aktuell.name})
             <input key={s.aktuell.id} type="number" min={0} defaultValue={sollMenge(s, id)} onBlur={async (e) => {
