@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { normSN, vergleiche } from '../db'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db, normSN, vergleiche } from '../db'
 import { imAktuellen, meineOrte, useStammdaten } from '../lib/hooks'
 import { artikelAnlegen, einlagern } from '../lib/ops'
 import { Wechseln } from '../components/LagerWahl'
@@ -31,6 +32,19 @@ export default function Einlagern() {
   const sperre = useRef(false)
 
   const gewaehlt = artikelId && artikelId !== NEU ? s?.art.get(artikelId) : undefined
+  const mitSN = artikelId === NEU ? neuMitSN : !!gewaehlt?.mitSeriennummer
+
+  // Prüfe, ob die SN schon mal in Martinsried war
+  const snBereitsInMartinsried = useLiveQuery(async () => {
+    if (!sn || !mitSN) return false
+    const martinsried = s?.lager.find(l => l.name.toLowerCase().includes('martinsried'))
+    if (!martinsried) return false
+    const martinOrte = s?.orte.filter(o => o.lagerId === martinsried.id).map(o => o.id) ?? []
+    if (!martinOrte.length) return false
+    const norm = normSN(sn)
+    const eintraege = await db.eintraege.where('seriennummer').equals(norm).toArray()
+    return eintraege.some(e => martinOrte.includes(e.ortId))
+  }, [sn, mitSN, s])
 
   const waehleArtikel = (id: number | undefined) => {
     setArtikelId(id)
@@ -49,7 +63,6 @@ export default function Einlagern() {
   const effOrt: OrtWert = ort.ortId && imAktuellen(s, ort.ortId) ? ort : startOrt
     ? { ortId: startOrt, platzId: startPlatz }
     : { ortId: meineOrte(s).find((o) => o.typ === 'lager')?.id ?? meineOrte(s)[0]?.id }
-  const mitSN = artikelId === NEU ? neuMitSN : !!gewaehlt?.mitSeriennummer
   const kategorien = [...new Set(s.artikel.map((a) => a.kategorie).filter(Boolean))] as string[]
 
   async function speichern(ev: FormEvent) {
@@ -122,6 +135,11 @@ export default function Einlagern() {
             <input value={sn} onChange={(e) => setSn(e.target.value)} required autoCapitalize="characters" autoComplete="off" />
             <button type="button" onClick={() => setScannen(true)}>Scannen</button>
           </div>
+          {snBereitsInMartinsried && (
+            <span className="fehler" style={{ fontSize: '0.9rem', marginTop: '4px' }}>
+              ⚠️ Diese Seriennummer war schon mal in Martinsried
+            </span>
+          )}
         </label>
       ) : (
         <label>Menge<input type="number" min={1} value={menge} onChange={(e) => setMenge(Number(e.target.value))} required /></label>
