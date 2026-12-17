@@ -94,7 +94,7 @@ export const db = new Dexie('lager-cache') as Dexie & {
   bewegungen: EntityTable<Bewegung, 'id'>
 }
 
-db.version(1).stores({
+db.version(2).stores({
   profile: 'id',
   lager: 'id',
   orte: 'id, lagerId',
