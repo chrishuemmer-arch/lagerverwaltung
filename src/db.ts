@@ -89,7 +89,7 @@ export const db = new Dexie('lager-cache') as Dexie & {
   plaetze: EntityTable<Platz, 'id'>
   projekte: EntityTable<Projekt, 'id'>
   artikel: EntityTable<Artikel, 'id'>
-  soll: Dexie.Table<Soll, [number, number]>
+  soll: Dexie.Table<Soll, [number, string]>
   eintraege: EntityTable<Eintrag, 'id'>
   bewegungen: EntityTable<Bewegung, 'id'>
 }
@@ -101,7 +101,7 @@ db.version(1).stores({
   plaetze: 'id, ortId',
   projekte: 'id',
   artikel: 'id, name',
-  soll: '[artikelId+typ], artikelId',
+  soll: 'artikelId, typ',
   eintraege: 'id, artikelId, ortId, platzId, projektId, seriennummer',
   bewegungen: 'id, zeit, artikelId',
 })
