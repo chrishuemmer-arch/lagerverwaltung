@@ -50,6 +50,7 @@ export interface Soll {
   lagerId: number
   artikelId: number
   menge: number
+  typ: 'kofferraum' | 'lager'
 }
 
 export interface Eintrag {
