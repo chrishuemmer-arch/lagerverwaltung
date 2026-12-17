@@ -49,10 +49,9 @@ export const artikelBearbeiten = async (id: number, a: { name: string; mitSerien
 export const artikelLoeschen = async (id: number) => finished(await supabase.from('artikel').delete().eq('id', id))
 
 export const sollSetzen = async (artikelId: number, menge: number, typ: 'kofferraum' | 'lager' = 'kofferraum') => {
-  const id = `${artikelId}_${typ}`
   return finished(menge > 0
-    ? await supabase.from('kofferraum_soll').upsert({ id, artikel_id: artikelId, menge, typ })
-    : await supabase.from('kofferraum_soll').delete().eq('id', id))
+    ? await supabase.from('kofferraum_soll').upsert({ artikel_id: artikelId, menge, typ })
+    : await supabase.from('kofferraum_soll').delete().eq('artikel_id', artikelId).eq('typ', typ))
 }
 
 export const eintragNotiz = async (id: number, notiz?: string) =>

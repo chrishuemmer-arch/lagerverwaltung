@@ -47,7 +47,6 @@ export interface Artikel {
 }
 
 export interface Soll {
-  id: string
   artikelId: number
   menge: number
   typ: 'kofferraum' | 'lager'
@@ -90,7 +89,7 @@ export const db = new Dexie('lager-cache') as Dexie & {
   plaetze: EntityTable<Platz, 'id'>
   projekte: EntityTable<Projekt, 'id'>
   artikel: EntityTable<Artikel, 'id'>
-  soll: EntityTable<Soll, 'id'>
+  soll: Dexie.Table<Soll, [number, string]>
   eintraege: EntityTable<Eintrag, 'id'>
   bewegungen: EntityTable<Bewegung, 'id'>
 }
@@ -102,7 +101,7 @@ db.version(2).stores({
   plaetze: 'id, ortId',
   projekte: 'id',
   artikel: 'id, name',
-  soll: 'id, artikelId, typ',
+  soll: '[artikelId+typ], artikelId, typ',
   eintraege: 'id, artikelId, ortId, platzId, projektId, seriennummer',
   bewegungen: 'id, zeit, artikelId',
 })

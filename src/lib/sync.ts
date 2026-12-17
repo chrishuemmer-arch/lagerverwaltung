@@ -6,15 +6,11 @@ type Zeile = Record<string, unknown>
 
 const camel = (k: string) => k.replace(/_(\w)/g, (_, c: string) => c.toUpperCase())
 
-function umwandeln(z: Zeile, tabelle?: string): Zeile {
+function umwandeln(z: Zeile): Zeile {
   const r: Zeile = {}
   for (const [k, v] of Object.entries(z)) {
     if (v === null) continue
     r[camel(k)] = (k === 'zeit' || k === 'geaendert') && typeof v === 'string' ? Date.parse(v) : v
-  }
-  // Für soll-Tabelle eine eindeutige id generieren
-  if (tabelle === 'kofferraum_soll' && r.artikelId && r.typ) {
-    r.id = `${r.artikelId}_${r.typ}`
   }
   return r
 }
@@ -24,7 +20,7 @@ async function alle(tabelle: string): Promise<Zeile[]> {
   for (let von = 0; ; von += 1000) {
     const { data, error } = await supabase.from(tabelle).select('*').range(von, von + 999)
     if (error) throw new Error(error.message)
-    zeilen.push(...data.map((z) => umwandeln(z, tabelle)))
+    zeilen.push(...data.map(umwandeln))
     if (data.length < 1000) return zeilen
   }
 }
