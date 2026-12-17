@@ -101,7 +101,7 @@ db.version(2).stores({
   plaetze: 'id, ortId',
   projekte: 'id',
   artikel: 'id, name',
-  soll: 'artikelId, typ',
+  soll: '[artikelId+typ], artikelId, typ',
   eintraege: 'id, artikelId, ortId, platzId, projektId, seriennummer',
   bewegungen: 'id, zeit, artikelId',
 })
