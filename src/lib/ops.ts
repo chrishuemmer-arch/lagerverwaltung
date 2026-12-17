@@ -52,9 +52,9 @@ export const artikelAendern = async (id: number, f: Partial<Omit<Artikel, 'id'>>
 
 export const artikelLoeschen = async (id: number) => fertig(await supabase.from('artikel').delete().eq('id', id))
 
-export const sollSetzen = async (lagerId: number, artikelId: number, menge: number) => fertig(menge > 0
-  ? await supabase.from('kofferraum_soll').upsert({ lager_id: lagerId, artikel_id: artikelId, menge })
-  : await supabase.from('kofferraum_soll').delete().eq('lager_id', lagerId).eq('artikel_id', artikelId))
+export const sollSetzen = async (lagerId: number, artikelId: number, menge: number, typ: 'kofferraum' | 'lager' = 'kofferraum') => fertig(menge > 0
+  ? await supabase.from('kofferraum_soll').upsert({ lager_id: lagerId, artikel_id: artikelId, menge, typ })
+  : await supabase.from('kofferraum_soll').delete().eq('lager_id', lagerId).eq('artikel_id', artikelId).eq('typ', typ))
 
 export const eintragNotiz = async (id: number, notiz?: string) =>
   fertig(await supabase.from('eintraege').update({ notiz: notiz || null, geaendert: new Date().toISOString() }).eq('id', id))

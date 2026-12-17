@@ -187,16 +187,28 @@ export function ArtikelDetail() {
           </select>
         </label>
         {s.aktuell && s.ich?.admin && (
-          <label>
-            Mindestmenge im Kofferraum ({s.aktuell.name})
-            <input key={s.aktuell.id} type="number" min={0} defaultValue={sollMenge(s, id)} onBlur={async (e) => {
-              const m = Math.max(0, Math.floor(Number(e.target.value)) || 0)
-              if (m === sollMenge(s, id)) return
-              await sollSetzen(s.aktuell!.id, id, m)
-              setGespeichert(true)
-              setTimeout(() => setGespeichert(false), 1200)
-            }} />
-          </label>
+          <>
+            <label>
+              Mindestmenge im Kofferraum ({s.aktuell.name})
+              <input key={s.aktuell.id} type="number" min={0} defaultValue={sollMenge(s, id, s.aktuell.id, 'kofferraum')} onBlur={async (e) => {
+                const m = Math.max(0, Math.floor(Number(e.target.value)) || 0)
+                if (m === sollMenge(s, id, s.aktuell!.id, 'kofferraum')) return
+                await sollSetzen(s.aktuell!.id, id, m, 'kofferraum')
+                setGespeichert(true)
+                setTimeout(() => setGespeichert(false), 1200)
+              }} />
+            </label>
+            <label>
+              Mindestmenge im Lager ({s.aktuell.name})
+              <input key={s.aktuell.id} type="number" min={0} defaultValue={sollMenge(s, id, s.aktuell.id, 'lager')} onBlur={async (e) => {
+                const m = Math.max(0, Math.floor(Number(e.target.value)) || 0)
+                if (m === sollMenge(s, id, s.aktuell!.id, 'lager')) return
+                await sollSetzen(s.aktuell!.id, id, m, 'lager')
+                setGespeichert(true)
+                setTimeout(() => setGespeichert(false), 1200)
+              }} />
+            </label>
+          </>
         )}
         <label className="check">
           <input type="checkbox" checked={a.mitSeriennummer} onChange={(e) => aendern({ mitSeriennummer: e.target.checked })} />

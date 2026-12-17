@@ -22,13 +22,17 @@ export default function Kofferraum() {
   const kofferraum = kofferraumVon(s, lagerId)
   if (!kofferraum) return <p className="leer">In „{s.aktuell.name}“ gibt es keinen Ort vom Typ „Kofferraum“. <Link to="/orte">Orte verwalten</Link></p>
 
-  const soll = s.soll.filter((x) => x.lagerId === lagerId && s.art.has(x.artikelId))
-    .map((x) => ({ a: s.art.get(x.artikelId)!, min: x.menge })).sort((x, y) => vergleiche(x.a.name, y.a.name))
-  const zeilen = soll.map(({ a, min }) => {
-    const ist = eintraege.filter((e) => e.artikelId === a.id && kIds.has(e.ortId)).reduce((n, e) => n + e.menge, 0)
-    const nachschub = eintraege.filter((e) => e.artikelId === a.id && lagerOrte.has(e.ortId))
+  const soll = s.soll.filter((x) => x.lagerId === lagerId && x.artikelId && s.art.has(x.artikelId))
+    .map((x) => ({ a: s.art.get(x.artikelId)!, min: x.menge, typ: x.typ })).sort((x, y) => vergleiche(x.a.name, y.a.name))
+  const zeilen = soll.map(({ a, min, typ }) => {
+    const ist = typ === 'kofferraum'
+      ? eintraege.filter((e) => e.artikelId === a.id && kIds.has(e.ortId)).reduce((n, e) => n + e.menge, 0)
+      : eintraege.filter((e) => e.artikelId === a.id && lagerOrte.has(e.ortId)).reduce((n, e) => n + e.menge, 0)
+    const nachschub = typ === 'kofferraum'
+      ? eintraege.filter((e) => e.artikelId === a.id && lagerOrte.has(e.ortId))
+      : []
     const woanders = eintraege.filter((e) => e.artikelId === a.id && !kIds.has(e.ortId) && !lagerOrte.has(e.ortId))
-    return { a, min, ist, fehlt: Math.max(0, min - ist), nachschub, woanders }
+    return { a, min, ist, fehlt: Math.max(0, min - ist), nachschub, woanders, typ }
   })
   const fehlend = zeilen.filter((z) => z.fehlt > 0)
   const imKofferraum = eintraege.filter((e) => kIds.has(e.ortId))
@@ -60,17 +64,18 @@ export default function Kofferraum() {
       ) : (
         <p className="fehler gross-text">{fehlend.length} {fehlend.length === 1 ? 'Artikel fehlt' : 'Artikel fehlen'}</p>
       )}
+      <h2>Mindestbestände</h2>
       <ul className="liste">
-        {zeilen.map(({ a, min, ist, fehlt, nachschub, woanders }) => (
-          <li key={a.id} className={fehlt ? 'karte fehlt' : 'karte'}>
+        {zeilen.map(({ a, min, ist, fehlt, nachschub, woanders, typ }) => (
+          <li key={`${a.id}-${typ}`} className={fehlt ? 'karte fehlt' : 'karte'}>
             <div className="eintrag">
               <div>
                 <Link to={`/artikel/${a.id}`}><strong>{a.name}</strong></Link>
-                <small>{ist} von {min} an Bord</small>
+                <small>{typ === 'kofferraum' ? 'Kofferraum' : 'Lager'}: {ist} von {min}</small>
               </div>
               <span className={fehlt ? 'tag rot' : 'tag gruen'}>{fehlt ? `−${fehlt}` : 'OK'}</span>
             </div>
-            {fehlt > 0 && (nachschub.length ? (
+            {fehlt > 0 && typ === 'kofferraum' && (nachschub.length ? (
               <ul className="nachschub">
                 {nachschub.map((e) => (
                   <li key={e.id}>
