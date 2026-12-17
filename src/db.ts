@@ -82,7 +82,7 @@ export interface Bewegung {
   userId?: string
 }
 
-export const db = new Dexie('lager-cache') as Dexie & {
+export const db = new Dexie('lager-cache-v3') as Dexie & {
   profile: EntityTable<Profil, 'id'>
   lager: EntityTable<Lager, 'id'>
   orte: EntityTable<Ort, 'id'>
