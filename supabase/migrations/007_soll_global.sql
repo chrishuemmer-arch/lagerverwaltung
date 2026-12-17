@@ -8,5 +8,5 @@ delete from kofferraum_soll;
 alter table kofferraum_soll drop column lager_id;
 
 -- Primary Key auf artikel_id + typ ändern
-alter table kofferraum_soll drop constraint kofferraum_soll_pkey;
+alter table kofferraum_soll drop constraint if exists kofferraum_soll_pkey;
 alter table kofferraum_soll add primary key (artikel_id, typ);
