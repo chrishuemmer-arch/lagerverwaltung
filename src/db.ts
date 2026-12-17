@@ -47,7 +47,6 @@ export interface Artikel {
 }
 
 export interface Soll {
-  lagerId: number
   artikelId: number
   menge: number
   typ: 'kofferraum' | 'lager'

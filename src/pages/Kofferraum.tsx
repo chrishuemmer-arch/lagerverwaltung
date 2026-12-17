@@ -22,7 +22,7 @@ export default function Kofferraum() {
   const kofferraum = kofferraumVon(s, lagerId)
   if (!kofferraum) return <p className="leer">In „{s.aktuell.name}“ gibt es keinen Ort vom Typ „Kofferraum“. <Link to="/orte">Orte verwalten</Link></p>
 
-  const soll = s.soll.filter((x) => x.lagerId === lagerId && x.artikelId && s.art.has(x.artikelId))
+  const soll = s.soll.filter((x) => x.artikelId && s.art.has(x.artikelId))
     .map((x) => ({ a: s.art.get(x.artikelId)!, min: x.menge, typ: x.typ })).sort((x, y) => vergleiche(x.a.name, y.a.name))
   const zeilen = soll.map(({ a, min, typ }) => {
     const ist = typ === 'kofferraum'

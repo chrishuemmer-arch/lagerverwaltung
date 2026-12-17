@@ -60,5 +60,5 @@ export function ortText(s: Stammdaten, e: Pick<Eintrag, 'ortId' | 'platzId'>): s
 
 export const kofferraumVon = (s: Stammdaten, lagerId?: number) => s.orte.find((o) => o.lagerId === lagerId && o.typ === 'kofferraum')
 
-export const sollMenge = (s: Stammdaten, artikelId: number, lagerId = s.aktuell?.id, typ: 'kofferraum' | 'lager' = 'kofferraum') =>
-  s.soll.find((x) => x.lagerId === lagerId && x.artikelId === artikelId && x.typ === typ)?.menge ?? 0
+export const sollMenge = (s: Stammdaten, artikelId: number, typ: 'kofferraum' | 'lager' = 'kofferraum') =>
+  s.soll.find((x) => x.artikelId === artikelId && x.typ === typ)?.menge ?? 0
