@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, platzCode } from '../db'
 import { imAktuellen, useStammdaten } from '../lib/hooks'
-import { platzNotiz } from '../lib/ops'
+import { platzBearbeiten } from '../lib/ops'
 import { Wechseln } from '../components/LagerWahl'
 import EintragZeile from '../components/EintragZeile'
 
@@ -27,7 +27,7 @@ export default function PlatzDetail() {
       ) : (
         <div className="suche">
           <input value={notiz} onChange={(e) => setNotiz(e.target.value)} placeholder="z. B. oben links, Kiste blau" autoFocus />
-          <button type="button" onClick={async () => { await platzNotiz(id, notiz.trim()); setNotiz(undefined) }}>OK</button>
+          <button type="button" onClick={async () => { const p = s.platz.get(id); if (p) await platzBearbeiten(id, p.regal, p.nummer, notiz.trim()); setNotiz(undefined) }}>OK</button>
         </div>
       )}
       {darf ? <button type="button" className="primaer gross" onClick={() => navigate(`/einlagern?platz=${id}`)}>Hier einlagern</button> : <Wechseln s={s} ortId={p.ortId} />}

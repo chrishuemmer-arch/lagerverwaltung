@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, vergleiche } from '../db'
 import { useStammdaten } from '../lib/hooks'
-import { projektAendern, projektAnlegen } from '../lib/ops'
+import { projektAnlegen, projektUmbenennen, projektArchivieren } from '../lib/ops'
 import Paginierung from '../components/Paginierung'
 
 export default function Projekte() {
@@ -53,8 +53,8 @@ export default function Projekte() {
                 <small>{zaehler.get(p.id) ?? 0} Stück{p.archiviert ? ' · archiviert' : ''}</small>
               </Link>
               <span className="zeile eng">
-                <button type="button" onClick={async () => { const n = prompt('Name', p.name)?.trim(); if (n) await projektAendern(p.id, { name: n }) }}>Umbenennen</button>
-                <button type="button" onClick={() => projektAendern(p.id, { archiviert: !p.archiviert })}>{p.archiviert ? 'Reaktivieren' : 'Archivieren'}</button>
+                <button type="button" onClick={async () => { const n = prompt('Name', p.name)?.trim(); if (n) await projektUmbenennen(p.id, n) }}>Umbenennen</button>
+                <button type="button" onClick={() => projektArchivieren(p.id, !p.archiviert)}>{p.archiviert ? 'Reaktivieren' : 'Archivieren'}</button>
               </span>
             </div>
           </li>

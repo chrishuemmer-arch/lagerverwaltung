@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, platzCode, sortierePlaetze, vergleiche, type Ort, type OrtTyp } from '../db'
 import { meineOrte, useStammdaten } from '../lib/hooks'
-import { ortAnlegen, ortLoeschen, ortUmbenennen, plaetzeAnlegen, plaetzeLoeschen } from '../lib/ops'
+import { ortAnlegen, ortLoeschen, ortUmbenennen, platzAnlegen, platzLoeschen } from '../lib/ops'
 
 export default function Orte() {
   const s = useStammdaten()
@@ -68,7 +68,11 @@ function OrtKarte({ ort }: { ort: Ort }) {
     for (let n = von; n <= bis; n++) {
       if (!vorhanden.has(n)) neue.push({ ortId: ort.id, regal: r, nummer: String(n).padStart(breite, '0') })
     }
-    if (neue.length) await plaetzeAnlegen(neue)
+    if (neue.length) {
+      for (const p of neue) {
+        await platzAnlegen(p.ortId, p.regal, p.nummer)
+      }
+    }
     setRegal('')
   }
 
@@ -87,7 +91,11 @@ function OrtKarte({ ort }: { ort: Ort }) {
   async function regalLoeschen(r: string) {
     const ps = regale.get(r) ?? []
     if (ps.some((p) => belegt!.m.get(p.id))) return alert('Im Regal liegen noch Sachen – erst umlagern.')
-    if (confirm(`Regal „${r || 'ohne Name'}“ mit ${ps.length} Plätzen löschen?`)) await plaetzeLoeschen(ps.map((p) => p.id))
+    if (confirm(`Regal „${r || 'ohne Name'}“ mit ${ps.length} Plätzen löschen?`)) {
+      for (const p of ps) {
+        await platzLoeschen(p.id)
+      }
+    }
   }
 
   return (

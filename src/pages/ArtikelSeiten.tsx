@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, vergleiche, type Artikel } from '../db'
 import { sollMenge, useStammdaten } from '../lib/hooks'
-import { artikelAnlegen, artikelAendern, artikelLoeschen, sollSetzen } from '../lib/ops'
+import { artikelAnlegen, artikelBearbeiten, artikelLoeschen, sollSetzen } from '../lib/ops'
 import { synchronisieren } from '../lib/sync'
 import EintragZeile from '../components/EintragZeile'
 import Paginierung from '../components/Paginierung'
@@ -54,7 +54,7 @@ export function ArtikelListe() {
         mitSeriennummer: neuMitSN,
       })
       if (neuProjektId != null) {
-        await artikelAendern(id, { projektId: neuProjektId })
+        await artikelBearbeiten(id, { name: neuName.trim(), kategorie: neuKategorie.trim() || undefined, mitSeriennummer: neuMitSN, projektId: neuProjektId })
       }
       setNeuName('')
       setNeuKategorie('')
@@ -148,7 +148,13 @@ export function ArtikelDetail() {
   const kategorien = [...new Set(s.artikel.map((x) => x.kategorie).filter(Boolean))] as string[]
 
   async function aendern(felder: Partial<Artikel>) {
-    await artikelAendern(id, felder)
+    const a = s!.art.get(id)!
+    await artikelBearbeiten(id, {
+      name: felder.name ?? a.name,
+      kategorie: felder.kategorie ?? a.kategorie,
+      mitSeriennummer: felder.mitSeriennummer ?? a.mitSeriennummer,
+      projektId: felder.projektId ?? a.projektId,
+    })
     setGespeichert(true)
     setTimeout(() => setGespeichert(false), 1200)
   }
