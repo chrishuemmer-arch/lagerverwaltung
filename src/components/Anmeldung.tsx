@@ -20,10 +20,7 @@ export default function Anmeldung({ children }: { children: ReactNode }) {
   useEffect(() => {
     setNutzer(nutzer)
     if (!nutzer) return
-    synchronisieren().then(() => setFehler(undefined), (e) => {
-      console.error('Sync-Fehler:', e)
-      setFehler((e as Error).message)
-    })
+    synchronisieren().then(() => setFehler(undefined), (e) => setFehler((e as Error).message))
     return liveAbgleich()
   }, [nutzer])
 
@@ -42,10 +39,7 @@ function Freigabe({ children, fehler }: { children: ReactNode; fehler?: string }
     setAktuellesLager((s.lager.find((l) => l.verantwortlich === s.ich!.id) ?? s.lager[0]).id)
   }, [s])
 
-  if (!s) {
-    console.log('useStammdaten undefined - Dexie-Problem?')
-    return null
-  }
+  if (!s) return null
   if (!s.ich) return <div className="mitte">{fehler ? <p className="fehler">Keine Verbindung: {fehler}</p> : <p>Lade…</p>}<button type="button" onClick={abmelden}>Abmelden</button></div>
   if (!s.ich.freigegeben) {
     return (
