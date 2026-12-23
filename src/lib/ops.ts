@@ -75,6 +75,8 @@ export const lagerAnlegen = async (name: string) => {
   const { data } = await supabase.from('lager').select('id').eq('name', name).single()
   pruefe(await supabase.from('orte').insert([{ lager_id: data?.id, name: 'Container', typ: 'lager' },
     { lager_id: data?.id, name: 'Kofferraum', typ: 'kofferraum' }]))
+  // Wer ein Lager anlegt, wird automatisch Mitglied (falls noch keins hat)
+  await supabase.from('profile').update({ lager_id: data?.id }).eq('id', user?.id ?? '').is('lager_id', null)
   await synchronisieren()
   return data?.id as number
 }
@@ -85,11 +87,12 @@ export const lagerLoeschen = async (id: number) => finished(await supabase.from(
 
 export const profilLoeschen = async (id: string) => finished(await supabase.from('profile').delete().eq('id', id))
 
-export const profilAendern = async (id: string, felder: { name?: string; freigegeben?: boolean; admin?: boolean }) => {
+export const profilAendern = async (id: string, felder: { name?: string; freigegeben?: boolean; admin?: boolean; lagerId?: number | null }) => {
   const updates: Record<string, unknown> = {}
   if (felder.name !== undefined) updates.name = felder.name
   if (felder.freigegeben !== undefined) updates.freigegeben = felder.freigegeben
   if (felder.admin !== undefined) updates.admin = felder.admin
+  if (felder.lagerId !== undefined) updates.lager_id = felder.lagerId
   return finished(await supabase.from('profile').update(updates).eq('id', id))
 }
 

@@ -102,10 +102,14 @@ export default function Mehr() {
               <li key={p.id} className="eintrag">
                 <div>
                   <strong>{p.name}</strong>
-                  <small>{p.freigegeben ? (p.admin ? 'Admin' : 'freigeschaltet') : 'wartet auf Freischaltung'}</small>
+                  <small>{p.freigegeben ? (p.admin ? 'Admin' : 'freigeschaltet') : 'wartet auf Freischaltung'}{p.lagerId && s.lagerMap.get(p.lagerId) ? ` · ${s.lagerMap.get(p.lagerId)!.name}` : ''}</small>
                 </div>
                 {p.id !== ich.id && (
                   <div className="zeile eng">
+                    <select value={p.lagerId ?? ''} onChange={(e) => profilAendern(p.id, { lagerId: Number(e.target.value) || null })}>
+                      <option value="">kein Lager</option>
+                      {[...s.lager].sort((a, b) => vergleiche(a.name, b.name)).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+                    </select>
                     <button type="button" onClick={() => profilAendern(p.id, { freigegeben: !p.freigegeben })}>
                       {p.freigegeben ? 'Sperren' : 'Freischalten'}
                     </button>
@@ -159,6 +163,14 @@ export default function Mehr() {
       <section className="karte formular">
         <h2>Konto</h2>
         <label>Dein Name<input defaultValue={ich.name} onBlur={(e) => e.target.value.trim() && e.target.value !== ich.name && profilAendern(ich.id, { name: e.target.value.trim() })} /></label>
+        <label>
+          Dein Lager (Heimatlager)
+          <select value={ich.lagerId ?? ''} onChange={(e) => profilAendern(ich.id, { lagerId: Number(e.target.value) || null })}>
+            <option value="">– kein Lager –</option>
+            {[...s.lager].sort((a, b) => vergleiche(a.name, b.name)).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+          </select>
+        </label>
+        <p className="hinweis">In deinem Lager kannst du alles ändern. In fremden Lagern kannst du nur einlagern (z. B. Retouren).</p>
         <button type="button" onClick={abmelden}>Abmelden</button>
       </section>
 

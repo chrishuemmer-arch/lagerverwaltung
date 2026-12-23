@@ -9,6 +9,7 @@ export interface Profil {
   name: string
   freigegeben: boolean
   admin: boolean
+  lagerId?: number
 }
 
 export interface Lager {

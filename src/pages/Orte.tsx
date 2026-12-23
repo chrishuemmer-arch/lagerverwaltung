@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, platzCode, sortierePlaetze, vergleiche, type Ort, type OrtTyp } from '../db'
-import { meineOrte, useStammdaten } from '../lib/hooks'
+import { darfLager, meineOrte, useStammdaten } from '../lib/hooks'
 import { ortAnlegen, ortLoeschen, ortUmbenennen, platzAnlegen, platzLoeschen } from '../lib/ops'
 
 export default function Orte() {
@@ -12,6 +12,7 @@ export default function Orte() {
   if (!s) return null
   if (!s.aktuell) return <p className="leer">Wähle oben ein Lager.</p>
   const lagerId = s.aktuell.id
+  const darf = darfLager(s, lagerId)
 
   async function neu(ev: FormEvent) {
     ev.preventDefault()
@@ -24,24 +25,27 @@ export default function Orte() {
     <>
       <h1>Orte &amp; Plätze</h1>
       <p className="hinweis">{s.aktuell.name}</p>
-      {meineOrte(s).map((o) => <OrtKarte key={o.id} ort={o} />)}
-      <form onSubmit={neu} className="formular karte">
-        <h2>Neuer Ort</h2>
-        <div className="zeile">
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="z. B. Keller" />
-          <select value={typ} onChange={(e) => setTyp(e.target.value as OrtTyp)}>
-            <option value="lager">Lager</option>
-            <option value="kofferraum">Kofferraum</option>
-            <option value="versendet">Versendet</option>
-          </select>
-          <button type="submit">Anlegen</button>
-        </div>
-      </form>
+      {!darf && <p className="hinweis">In diesem Lager kannst du nur einlagern – keine Änderungen möglich.</p>}
+      {meineOrte(s).map((o) => <OrtKarte key={o.id} ort={o} darf={darf} />)}
+      {darf && (
+        <form onSubmit={neu} className="formular karte">
+          <h2>Neuer Ort</h2>
+          <div className="zeile">
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="z. B. Keller" />
+            <select value={typ} onChange={(e) => setTyp(e.target.value as OrtTyp)}>
+              <option value="lager">Lager</option>
+              <option value="kofferraum">Kofferraum</option>
+              <option value="versendet">Versendet</option>
+            </select>
+            <button type="submit">Anlegen</button>
+          </div>
+        </form>
+      )}
     </>
   )
 }
 
-function OrtKarte({ ort }: { ort: Ort }) {
+function OrtKarte({ ort, darf }: { ort: Ort; darf: boolean }) {
   const plaetze = useLiveQuery(() => db.plaetze.where('ortId').equals(ort.id).toArray(), [ort.id])
   const belegt = useLiveQuery(async () => {
     const liste = await db.eintraege.where('ortId').equals(ort.id).toArray()
@@ -105,7 +109,7 @@ function OrtKarte({ ort }: { ort: Ort }) {
           <strong>{ort.name}</strong>
           <small>{ort.typ === 'kofferraum' ? 'Kofferraum' : ort.typ === 'versendet' ? 'Versendet' : 'Lager'} · {plaetze.length} Plätze · {belegt.gesamt} Einträge</small>
         </div>
-        <button type="button" onClick={() => setOffen(!offen)}>{offen ? 'Zu' : 'Bearbeiten'}</button>
+        {darf && <button type="button" onClick={() => setOffen(!offen)}>{offen ? 'Zu' : 'Bearbeiten'}</button>}
       </div>
       {[...regale.entries()].sort(([a], [b]) => vergleiche(a, b)).map(([r, ps]) => (
         <div key={r} className="regal">

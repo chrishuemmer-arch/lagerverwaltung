@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type Bewegung } from '../db'
-import { imAktuellen, ortText, useStammdaten, type Stammdaten } from '../lib/hooks'
+import { darfAendern, ortText, useStammdaten, type Stammdaten } from '../lib/hooks'
 import { eintragNotiz, entnehmen, umlagern } from '../lib/ops'
 import { Wechseln } from '../components/LagerWahl'
 import OrtWahl, { ProjektWahl, type OrtWert } from '../components/OrtWahl'
@@ -33,7 +33,7 @@ export default function EintragDetail() {
   if (!s || e === undefined) return e === undefined && s ? <p className="leer">Eintrag nicht (mehr) vorhanden. <Link to="/">Zum Bestand</Link></p> : null
   const art = s.art.get(e.artikelId)
   const projekt = e.projektId != null ? s.projekt.get(e.projektId) : undefined
-  const darf = imAktuellen(s, e.ortId)
+  const darf = darfAendern(s, e.ortId)
 
   async function ausfuehren() {
     if (sperre.current) return
@@ -89,7 +89,12 @@ export default function EintragDetail() {
         </dd>
       </dl>
 
-      {!darf && <Wechseln s={s} ortId={e.ortId} />}
+      {!darf && (
+        <p className="hinweis">
+          Nur Lesezugriff – in diesem Lager kannst du nur einlagern.
+          {s.lagerMap.get(s.ort.get(e.ortId)?.lagerId ?? 0) && <> <Wechseln s={s} ortId={e.ortId} /></>}
+        </p>
+      )}
       {darf && !modus && (
         <div className="zeile">
           <button type="button" className="primaer gross" onClick={() => { setModus('umlagern'); setZiel({ ortId: e.ortId, platzId: e.platzId }); setZielProjekt(null) }}>Umlagern</button>

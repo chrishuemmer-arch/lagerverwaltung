@@ -13,7 +13,9 @@ export default function LagerWahl() {
         <select value={s.aktuell?.id ?? ''} onChange={(e) => setAktuellesLager(Number(e.target.value) || undefined)}>
           {!s.aktuell && <option value="">– wählen –</option>}
           {[...s.lager].sort((a, b) => vergleiche(a.name, b.name)).map((l) => (
-            <option key={l.id} value={l.id}>{l.name}{l.verantwortlich === s.ich!.id ? ' (meins)' : ''}</option>
+            <option key={l.id} value={l.id}>
+              {l.name}{l.id === s.ich!.lagerId ? ' (mein Lager)' : l.verantwortlich === s.ich!.id ? ' (verantwortlich)' : ''}
+            </option>
           ))}
         </select>
       </label>
@@ -26,8 +28,7 @@ export function Wechseln({ s, ortId }: { s: NonNullable<ReturnType<typeof useSta
   if (!l) return null
   return (
     <p className="hinweis">
-      Liegt im Lager „{l.name}“. Ändern geht nur im aktuellen Lager.{' '}
-      <button type="button" className="link" onClick={() => setAktuellesLager(l.id)}>Zu „{l.name}“ wechseln</button>
+      Liegt im Lager „{l.name}“. <button type="button" className="link" onClick={() => setAktuellesLager(l.id)}>Zu „{l.name}“ wechseln</button>
     </p>
   )
 }

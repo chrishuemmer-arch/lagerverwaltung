@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, vergleiche, type Eintrag } from '../db'
-import { kofferraumVon, ortText, useStammdaten } from '../lib/hooks'
+import { darfLager, kofferraumVon, ortText, useStammdaten } from '../lib/hooks'
 import { umlagern } from '../lib/ops'
 import EintragZeile from '../components/EintragZeile'
 import Paginierung from '../components/Paginierung'
@@ -17,6 +17,7 @@ export default function Kofferraum() {
   if (!s || !eintraege) return null
   if (!s.aktuell) return <p className="leer">Wähle oben ein Lager.</p>
   const lagerId = s.aktuell.id
+  const darf = darfLager(s, lagerId)
   const kIds = new Set(s.orte.filter((o) => o.lagerId === lagerId && o.typ === 'kofferraum').map((o) => o.id))
   const lagerOrte = new Set(s.orte.filter((o) => o.lagerId === lagerId && o.typ !== 'kofferraum').map((o) => o.id))
   const kofferraum = kofferraumVon(s, lagerId)
@@ -75,7 +76,7 @@ export default function Kofferraum() {
               </div>
               <span className={fehlt ? 'tag rot' : 'tag gruen'}>{fehlt ? `−${fehlt}` : 'OK'}</span>
             </div>
-            {fehlt > 0 && typ === 'kofferraum' && (nachschub.length ? (
+            {fehlt > 0 && typ === 'kofferraum' && (darf ? (nachschub.length ? (
               <ul className="nachschub">
                 {nachschub.map((e) => (
                   <li key={e.id}>
@@ -86,7 +87,7 @@ export default function Kofferraum() {
                   </li>
                 ))}
               </ul>
-            ) : <p className="hinweis">{woanders.length ? `Nicht in diesem Lager, aber in: ${[...new Set(woanders.map((e) => ortText(s, e).split(' · ')[0]))].join(', ')}` : 'Kein Nachschub im Lager – nachkaufen!'}</p>)}
+            ) : <p className="hinweis">{woanders.length ? `Nicht in diesem Lager, aber in: ${[...new Set(woanders.map((e) => ortText(s, e).split(' · ')[0]))].join(', ')}` : 'Kein Nachschub im Lager – nachkaufen!'}</p>) : <p className="hinweis">Nur Lesezugriff – in diesem Lager kannst du nur einlagern.</p>)}
           </li>
         ))}
       </ul>

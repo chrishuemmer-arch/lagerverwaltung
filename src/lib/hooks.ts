@@ -47,6 +47,18 @@ export const meineOrte = (s: Stammdaten) => s.orte.filter((o) => o.lagerId === s
 
 export const imAktuellen = (s: Stammdaten, ortId: number) => s.ort.get(ortId)?.lagerId === s.aktuell?.id
 
+/** Darf der Nutzer in diesem Lager ändern? (Heimatlager, Verantwortung oder Admin) */
+export const darfLager = (s: Stammdaten, lagerId?: number): boolean => {
+  if (!s.ich) return false
+  if (s.ich.admin) return true
+  if (lagerId == null) return false
+  if (s.ich.lagerId === lagerId) return true
+  return s.lagerMap.get(lagerId)?.verantwortlich === s.ich.id
+}
+
+/** Darf der Nutzer an Einträgen dieses Ortes etwas ändern? */
+export const darfAendern = (s: Stammdaten, ortId: number) => darfLager(s, s.ort.get(ortId)?.lagerId)
+
 export function ortName(s: Stammdaten, ortId: number): string {
   const o = s.ort.get(ortId)
   if (!o) return '?'
