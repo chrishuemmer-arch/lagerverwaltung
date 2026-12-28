@@ -1,37 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Hintergrund: abgerundetes Quadrat in Firmenfarbe -->
-  <rect width="512" height="512" rx="96" fill="#8080fe"/>
-  
-  <!-- Katzen-Silhouette im Hintergrund (etwas dunkler) -->
-  <g fill="#6060c0" opacity="0.5">
-    <!-- Katzen-Körper (sitzend, von hinten) - volle Höhe -->
-    <ellipse cx="256" cy="300" rx="100" ry="140"/>
-    <!-- Katzen-Kopf (von hinten, wir sehen den Hinterkopf) -->
-    <ellipse cx="256" cy="180" rx="80" ry="70"/>
-    <!-- Geschwungener Schwanz -->
-    <path d="M 320 400 Q 400 380 380 320 Q 370 280 410 260" stroke="#6060c0" stroke-width="30" fill="none" stroke-linecap="round" opacity="0.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect x="0" y="0" width="512" height="512" rx="112" ry="112" fill="#7075F6"/>
+
+  <g fill="#5D62E5">
+    <path d="
+      M 176 112
+      C 172 78, 178 40, 186 38
+      C 194 36, 214 58, 228 73
+      C 246 68, 266 68, 284 73
+      C 298 58, 318 36, 326 38
+      C 334 40, 340 78, 336 112
+      C 344 134, 342 162, 326 182
+      C 362 232, 380 315, 368 388
+      C 362 426, 340 448, 312 454
+      C 278 461, 234 461, 200 454
+      C 172 448, 150 426, 144 388
+      C 132 315, 150 232, 186 182
+      C 170 162, 168 134, 176 112
+      Z
+    "/>
+    <path d="
+      M 255 442
+      C 315 478, 422 465, 434 388
+      C 442 338, 404 294, 412 254
+      C 418 226, 444 214, 468 220
+    " fill="none" stroke="#5D62E5" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  
-  <!-- Lager-Regal im Vordergrund (weiß) -->
-  <g fill="#fff" stroke="#fff" stroke-width="4">
-    <!-- Regal-Rahmen -->
-    <rect x="100" y="140" width="312" height="260" rx="8" fill="none" stroke-width="8"/>
-    
-    <!-- Regal-Böden -->
-    <rect x="100" y="200" width="312" height="8"/>
-    <rect x="100" y="260" width="312" height="8"/>
-    <rect x="100" y="320" width="312" height="8"/>
-    
-    <!-- Ein paar Artikel im Regal (kleine Rechtecke) -->
-    <rect x="120" y="160" width="40" height="32" rx="4"/>
-    <rect x="170" y="160" width="50" height="32" rx="4"/>
-    <rect x="230" y="160" width="35" height="32" rx="4"/>
-    
-    <rect x="120" y="220" width="60" height="32" rx="4"/>
-    <rect x="190" y="220" width="45" height="32" rx="4"/>
-    
-    <rect x="150" y="280" width="55" height="32" rx="4"/>
-    <rect x="220" y="280" width="40" height="32" rx="4"/>
-    <rect x="270" y="280" width="35" height="32" rx="4"/>
+
+  <g fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="142" y="130" width="14" height="258" rx="3" ry="3"/>
+    <rect x="356" y="130" width="14" height="258" rx="3" ry="3"/>
+
+    <line x1="156" y1="150" x2="356" y2="150"/>
+    <line x1="156" y1="165" x2="356" y2="165"/>
+
+    <line x1="156" y1="218" x2="356" y2="218"/>
+    <line x1="156" y1="233" x2="356" y2="233"/>
+
+    <line x1="156" y1="286" x2="356" y2="286"/>
+    <line x1="156" y1="301" x2="356" y2="301"/>
+
+    <line x1="156" y1="354" x2="356" y2="354"/>
+    <line x1="156" y1="369" x2="356" y2="369"/>
+
+    <rect x="178" y="185" width="42" height="33" rx="6" ry="6"/>
+    <rect x="234" y="185" width="42" height="33" rx="6" ry="6"/>
+
+    <rect x="178" y="253" width="42" height="33" rx="6" ry="6"/>
+    <rect x="234" y="253" width="42" height="33" rx="6" ry="6"/>
+    <rect x="290" y="253" width="42" height="33" rx="6" ry="6"/>
+
+    <rect x="178" y="321" width="42" height="33" rx="6" ry="6"/>
+    <rect x="234" y="321" width="42" height="33" rx="6" ry="6"/>
   </g>
 </svg>
